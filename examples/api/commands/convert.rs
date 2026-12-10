@@ -11,14 +11,14 @@ use std::process::ExitCode;
 use typed_ident::convert::*;
 use typed_ident::presets::unicode::*;
 use typed_ident::syntax::delimiter::*;
-use typed_ident::{Error, Identifier};
+use typed_ident::{Error, TypedIdent};
 
 // =============================================================================
 // COMMAND: Profile Configurations
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-fn reformat_from<I: Identifier + ?Sized>(cli: &Cli, ident: &str) -> Result<(), Error> {
+fn reformat_from<I: TypedIdent + ?Sized>(cli: &Cli, ident: &str) -> Result<(), Error> {
     let ident = I::new(ident)?;
     let Some(to) = cli.to else {
         panic!("you need to provide a --to conversion option to say what to convert to");

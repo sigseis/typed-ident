@@ -7,7 +7,7 @@ use crate::fmt::AsUpperHybrid;
 use crate::intermediate::FromIntermediate;
 use crate::syntax::Profile;
 use crate::syntax::delimiter::AsciiFlatLine;
-use crate::{Error, Identifier};
+use crate::{AsTypedIdent, Error, Identifier};
 use core::fmt::Write;
 use std_alloc::string::String;
 
@@ -249,14 +249,15 @@ pub trait ToUpperHybrid: Identifier {
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-impl<I: Identifier + ?Sized> ToUpperHybrid for I {
+impl<I: AsTypedIdent + ?Sized> ToUpperHybrid for I {
     #[inline]
     fn to_upper_hybrid<T>(&self, default_delim: AsciiFlatLine) -> Result<T, Error>
     where
         T: FromIntermediate<UpperHybridIdent<Self::Profile>>,
     {
-        let mut string = String::with_capacity(self.len());
-        write!(string, "{}", self.as_upper_hybrid(default_delim))
+        let ident = self.as_typed_ident();
+        let mut string = String::with_capacity(ident.len());
+        write!(string, "{}", ident.as_upper_hybrid(default_delim))
             .expect("failed to format an identifier into a string");
         T::from_intermediate(string)
     }
@@ -265,8 +266,9 @@ impl<I: Identifier + ?Sized> ToUpperHybrid for I {
     where
         T: FromIntermediate<UpperHybridIdent<Self::Profile>>,
     {
-        let mut string = String::with_capacity(self.len());
-        write!(string, "{}", self.as_upper_hybrid_decorated(default_delim))
+        let ident = self.as_typed_ident();
+        let mut string = String::with_capacity(ident.len());
+        write!(string, "{}", ident.as_upper_hybrid_decorated(default_delim))
             .expect("failed to format an identifier into a string");
         T::from_intermediate(string)
     }
@@ -275,8 +277,9 @@ impl<I: Identifier + ?Sized> ToUpperHybrid for I {
     where
         T: FromIntermediate<UpperHybridIdent<Self::Profile>>,
     {
-        let mut string = String::with_capacity(self.len());
-        write!(string, "{}", self.as_upper_hybrid_delimited(default_delim))
+        let ident = self.as_typed_ident();
+        let mut string = String::with_capacity(ident.len());
+        write!(string, "{}", ident.as_upper_hybrid_delimited(default_delim))
             .expect("failed to format an identifier into a string");
         T::from_intermediate(string)
     }

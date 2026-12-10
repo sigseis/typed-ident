@@ -3,7 +3,7 @@
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-use crate::Identifier;
+use crate::AsTypedIdent;
 use crate::fmt::delimited::{Canonical, Decorated};
 
 // =============================================================================
@@ -223,13 +223,13 @@ pub trait AsUpperSnake {
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-impl<I: Identifier + ?Sized> AsUpperSnake for I {
+impl<I: AsTypedIdent + ?Sized> AsUpperSnake for I {
     #[inline]
     fn as_upper_snake(&self) -> UpperSnake<'_> {
-        UpperSnake(Canonical::new::<I>(self.as_str(), '_'))
+        UpperSnake(Canonical::new::<I>(self.as_typed_ident().as_str(), '_'))
     }
     #[inline]
     fn as_upper_snake_decorated(&self) -> UpperSnakeDecorated<'_> {
-        UpperSnakeDecorated(Decorated::new::<I>(self.as_str(), '_'))
+        UpperSnakeDecorated(Decorated::new::<I>(self.as_typed_ident().as_str(), '_'))
     }
 }

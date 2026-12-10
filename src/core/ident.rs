@@ -13,7 +13,7 @@ mod tests;
 
 // -----------------------------------------------------------------------------
 use crate::syntax::{Boundary, CasedProfile, Delimiter, UnitDelimiter};
-use crate::{Chunk, Error, Fragment, Identifier, Segment};
+use crate::{AsTypedIdent, Chunk, Error, Fragment, Identifier, Segment};
 
 // =============================================================================
 // TYPES
@@ -801,9 +801,12 @@ impl<B: Boundary, D: Delimiter, P: CasedProfile> Identifier for Ident<B, D, P> {
     type Boundary = B;
     type Delimiter = D;
     type Profile = P;
+}
 
+// -----------------------------------------------------------------------------
+impl<B: Boundary, D: Delimiter, P: CasedProfile> AsTypedIdent for Ident<B, D, P> {
     #[inline(always)]
-    fn as_ident(&self) -> &Ident<Self::Boundary, Self::Delimiter, Self::Profile> {
+    fn as_typed_ident(&self) -> &Ident<Self::Boundary, Self::Delimiter, Self::Profile> {
         self
     }
 }

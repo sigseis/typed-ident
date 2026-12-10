@@ -8,14 +8,14 @@ use crate::common::Format;
 use std::process::ExitCode;
 use typed_ident::presets::unicode::*;
 use typed_ident::syntax::delimiter::*;
-use typed_ident::{Error, Identifier};
+use typed_ident::{Error, TypedIdent};
 
 // =============================================================================
 // COMMAND: Profile Configurations
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-fn join_fragments<I: Identifier + ?Sized>(cli: &Cli, delim: I::Delimiter) -> Option<Error> {
+fn join_fragments<I: TypedIdent + ?Sized>(cli: &Cli, delim: I::Delimiter) -> Option<Error> {
     let mut ident = I::new_fragment_buffer();
     println!("starting join operations...");
     for fragment in cli.input.iter() {

@@ -10,6 +10,7 @@ pub(crate) mod fragment_buf;
 mod ident;
 pub(crate) mod intermediate;
 mod segment;
+mod to_typed_ident;
 
 // =============================================================================
 // TYPE ALIASES
@@ -26,3 +27,4 @@ pub type StringSegment = crate::Segment<char, std_alloc::string::String>;
 
 // -----------------------------------------------------------------------------
 pub use fragment_buf::*;
+pub use to_typed_ident::*;

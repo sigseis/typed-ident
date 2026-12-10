@@ -3,7 +3,7 @@
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-use crate::Identifier;
+use crate::AsTypedIdent;
 use crate::fmt::delimited::{Canonical, Decorated};
 
 // =============================================================================
@@ -223,13 +223,13 @@ pub trait AsLowerSnake {
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-impl<I: Identifier + ?Sized> AsLowerSnake for I {
+impl<I: AsTypedIdent + ?Sized> AsLowerSnake for I {
     #[inline]
     fn as_lower_snake(&self) -> LowerSnake<'_> {
-        LowerSnake(Canonical::new::<I>(self.as_str(), '_'))
+        LowerSnake(Canonical::new::<I>(self.as_typed_ident().as_str(), '_'))
     }
     #[inline]
     fn as_lower_snake_decorated(&self) -> LowerSnakeDecorated<'_> {
-        LowerSnakeDecorated(Decorated::new::<I>(self.as_str(), '_'))
+        LowerSnakeDecorated(Decorated::new::<I>(self.as_typed_ident().as_str(), '_'))
     }
 }

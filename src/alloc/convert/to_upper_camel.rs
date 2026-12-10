@@ -6,7 +6,7 @@
 use crate::fmt::AsUpperCamel;
 use crate::intermediate::FromIntermediate;
 use crate::syntax::Profile;
-use crate::{Error, Identifier};
+use crate::{AsTypedIdent, Error, Identifier};
 use core::fmt::Write;
 use std_alloc::string::String;
 
@@ -232,14 +232,15 @@ pub trait ToUpperCamel: Identifier {
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-impl<I: Identifier + ?Sized> ToUpperCamel for I {
+impl<I: AsTypedIdent + ?Sized> ToUpperCamel for I {
     #[inline]
     fn to_upper_camel<T>(&self) -> Result<T, Error>
     where
         T: FromIntermediate<UpperCamelIdent<Self::Profile>>,
     {
-        let mut string = String::with_capacity(self.len());
-        write!(string, "{}", self.as_upper_camel())
+        let ident = self.as_typed_ident();
+        let mut string = String::with_capacity(ident.len());
+        write!(string, "{}", ident.as_upper_camel())
             .expect("failed to format an identifier into a string");
         T::from_intermediate(string)
     }
@@ -248,8 +249,9 @@ impl<I: Identifier + ?Sized> ToUpperCamel for I {
     where
         T: FromIntermediate<UpperCamelIdent<Self::Profile>>,
     {
-        let mut string = String::with_capacity(self.len());
-        write!(string, "{}", self.as_upper_camel_decorated())
+        let ident = self.as_typed_ident();
+        let mut string = String::with_capacity(ident.len());
+        write!(string, "{}", ident.as_upper_camel_decorated())
             .expect("failed to format an identifier into a string");
         T::from_intermediate(string)
     }
@@ -258,8 +260,9 @@ impl<I: Identifier + ?Sized> ToUpperCamel for I {
     where
         T: FromIntermediate<UpperCamelIdent<Self::Profile>>,
     {
-        let mut string = String::with_capacity(self.len());
-        write!(string, "{}", self.as_upper_camel_delimited())
+        let ident = self.as_typed_ident();
+        let mut string = String::with_capacity(ident.len());
+        write!(string, "{}", ident.as_upper_camel_delimited())
             .expect("failed to format an identifier into a string");
         T::from_intermediate(string)
     }
