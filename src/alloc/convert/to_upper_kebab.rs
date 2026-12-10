@@ -6,7 +6,7 @@
 use crate::fmt::AsUpperKebab;
 use crate::intermediate::FromIntermediate;
 use crate::syntax::Profile;
-use crate::{Error, Identifier};
+use crate::{AsTypedIdent, Error, Identifier};
 use core::fmt::Write;
 use std_alloc::string::String;
 
@@ -179,14 +179,15 @@ pub trait ToUpperKebab: Identifier {
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-impl<I: Identifier + ?Sized> ToUpperKebab for I {
+impl<I: AsTypedIdent + ?Sized> ToUpperKebab for I {
     #[inline]
     fn to_upper_kebab<T>(&self) -> Result<T, Error>
     where
         T: FromIntermediate<UpperKebabIdent<Self::Profile>>,
     {
-        let mut string = String::with_capacity(self.len());
-        write!(string, "{}", self.as_upper_kebab())
+        let ident = self.as_typed_ident();
+        let mut string = String::with_capacity(ident.len());
+        write!(string, "{}", ident.as_upper_kebab())
             .expect("failed to format an identifier into a string");
         T::from_intermediate(string)
     }
@@ -195,8 +196,9 @@ impl<I: Identifier + ?Sized> ToUpperKebab for I {
     where
         T: FromIntermediate<UpperKebabIdent<Self::Profile>>,
     {
-        let mut string = String::with_capacity(self.len());
-        write!(string, "{}", self.as_upper_kebab_decorated())
+        let ident = self.as_typed_ident();
+        let mut string = String::with_capacity(ident.len());
+        write!(string, "{}", ident.as_upper_kebab_decorated())
             .expect("failed to format an identifier into a string");
         T::from_intermediate(string)
     }

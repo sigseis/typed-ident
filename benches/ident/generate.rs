@@ -10,7 +10,7 @@ use super::*;
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-fn gen_ident_start_char<I: Identifier + ?Sized>(
+fn gen_ident_start_char<I: TypedIdent + ?Sized>(
     case_mapping: impl Fn(char, bool) -> Option<char>,
     chars: &impl Distribution<char>,
     rng: &mut SmallRng,
@@ -26,7 +26,7 @@ fn gen_ident_start_char<I: Identifier + ?Sized>(
 }
 
 // -----------------------------------------------------------------------------
-fn gen_chunk_start_char<I: Identifier + ?Sized>(
+fn gen_chunk_start_char<I: TypedIdent + ?Sized>(
     case_mapping: impl Fn(char, bool) -> Option<char>,
     chars: &impl Distribution<char>,
     rng: &mut SmallRng,
@@ -42,7 +42,7 @@ fn gen_chunk_start_char<I: Identifier + ?Sized>(
 }
 
 // -----------------------------------------------------------------------------
-fn gen_chunk_continue_char<I: Identifier + ?Sized>(
+fn gen_chunk_continue_char<I: TypedIdent + ?Sized>(
     case_mapping: impl Fn(char, bool) -> Option<char>,
     chars: &impl Distribution<char>,
     rng: &mut SmallRng,
@@ -58,7 +58,7 @@ fn gen_chunk_continue_char<I: Identifier + ?Sized>(
 }
 
 // -----------------------------------------------------------------------------
-fn gen_ident_chunk<I: Identifier + ?Sized>(
+fn gen_ident_chunk<I: TypedIdent + ?Sized>(
     case_mapping: impl Fn(char, bool) -> Option<char>,
     chars: &impl Distribution<char>,
     rng: &mut SmallRng,
@@ -73,7 +73,7 @@ fn gen_ident_chunk<I: Identifier + ?Sized>(
 }
 
 // -----------------------------------------------------------------------------
-fn gen_ident_start<I: Identifier + ?Sized>(
+fn gen_ident_start<I: TypedIdent + ?Sized>(
     case_mapping: impl Fn(char, bool) -> Option<char>,
     chars: &impl Distribution<char>,
     rng: &mut SmallRng,
@@ -89,7 +89,7 @@ fn gen_ident_start<I: Identifier + ?Sized>(
 
 // -----------------------------------------------------------------------------
 #[allow(clippy::too_many_arguments)]
-fn gen_ident<I: Identifier + ?Sized>(
+fn gen_ident<I: TypedIdent + ?Sized>(
     ident_type: &str,
     case_mapping: impl Fn(char, bool) -> Option<char>,
     delims: &[char],
@@ -135,7 +135,7 @@ fn gen_ident<I: Identifier + ?Sized>(
 }
 
 // -----------------------------------------------------------------------------
-fn gen_idents<I: Identifier + ?Sized>(
+fn gen_idents<I: TypedIdent + ?Sized>(
     ident_type: &str,
     case_mapping: impl Fn(char, bool, bool) -> Option<char>,
     delims: &[char],
@@ -199,7 +199,7 @@ pub fn independent(c: char, _is_start: bool, _is_upper: bool) -> Option<char> {
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-pub fn ascii<I: Identifier + ?Sized>(
+pub fn ascii<I: TypedIdent + ?Sized>(
     ident_type: &str,
     case_mapping: impl Fn(char, bool, bool) -> Option<char>,
     delims: &[char],
@@ -213,7 +213,7 @@ pub fn ascii<I: Identifier + ?Sized>(
 }
 
 // -----------------------------------------------------------------------------
-pub fn unicode<I: Identifier + ?Sized>(
+pub fn unicode<I: TypedIdent + ?Sized>(
     ident_type: &str,
     case_mapping: impl Fn(char, bool, bool) -> Option<char>,
     delims: &[char],

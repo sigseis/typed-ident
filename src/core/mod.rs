@@ -3,6 +3,7 @@
 // =============================================================================
 
 // -----------------------------------------------------------------------------
+mod as_typed_ident;
 pub mod chunk;
 mod error;
 pub mod fmt;
@@ -13,6 +14,7 @@ pub(crate) mod pattern;
 mod segment;
 pub(crate) mod slice_index;
 pub(crate) mod type_erased;
+mod typed_ident;
 
 // =============================================================================
 // Common Helper Definition
@@ -26,6 +28,7 @@ pub type StrSegment<'a> = Segment<char, &'a str>;
 // =============================================================================
 
 // -----------------------------------------------------------------------------
+pub use as_typed_ident::*;
 #[doc(inline)]
 pub use chunk::Chunk;
 pub use error::*;
@@ -34,3 +37,4 @@ pub use fragment::Fragment;
 pub use ident::*;
 pub use identifier::*;
 pub use segment::*;
+pub use typed_ident::*;

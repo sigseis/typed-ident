@@ -3,7 +3,7 @@
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-use crate::Identifier;
+use crate::AsTypedIdent;
 use crate::fmt::bounded::{Canonical, Decorated, Delimited};
 use crate::syntax::boundary::Standard;
 use crate::syntax::delimiter::{AsciiFlatLine, Delimiter};
@@ -314,18 +314,18 @@ pub trait AsUpperHybrid {
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-impl<I: Identifier + ?Sized> AsUpperHybrid for I {
+impl<I: AsTypedIdent + ?Sized> AsUpperHybrid for I {
     #[inline]
     fn as_upper_hybrid(&self, default_delim: AsciiFlatLine) -> UpperHybrid<'_> {
         UpperHybrid(Canonical::new::<I, Standard>(
-            self.as_str(),
+            self.as_typed_ident().as_str(),
             default_delim.as_char(),
         ))
     }
     #[inline]
     fn as_upper_hybrid_decorated(&self, default_delim: AsciiFlatLine) -> UpperHybridDecorated<'_> {
         UpperHybridDecorated(Decorated::new::<I, Standard>(
-            self.as_str(),
+            self.as_typed_ident().as_str(),
             default_delim.as_char(),
             Some(match default_delim {
                 AsciiFlatLine::LowLine => '-',
@@ -336,7 +336,7 @@ impl<I: Identifier + ?Sized> AsUpperHybrid for I {
     #[inline]
     fn as_upper_hybrid_delimited(&self, default_delim: AsciiFlatLine) -> UpperHybridDelimited<'_> {
         UpperHybridDelimited(Delimited::new::<I, Standard>(
-            self.as_str(),
+            self.as_typed_ident().as_str(),
             default_delim.as_char(),
             Some(match default_delim {
                 AsciiFlatLine::LowLine => '-',

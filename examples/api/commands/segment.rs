@@ -7,14 +7,14 @@ use crate::Cli;
 use crate::common::Format;
 use std::process::ExitCode;
 use typed_ident::presets::unicode::*;
-use typed_ident::{Error, Identifier};
+use typed_ident::{Error, TypedIdent};
 
 // =============================================================================
 // COMMAND: Profile Configurations
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-fn ident_segments<I: Identifier + ?Sized>(ident: &str) -> Option<Error> {
+fn ident_segments<I: TypedIdent + ?Sized>(ident: &str) -> Option<Error> {
     let ident = match I::new(ident) {
         Ok(ident) => ident,
         Err(error) => return Some(error),

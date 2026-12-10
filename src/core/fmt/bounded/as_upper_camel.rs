@@ -3,7 +3,7 @@
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-use crate::Identifier;
+use crate::AsTypedIdent;
 use crate::fmt::bounded::{Canonical, Decorated, Delimited};
 use crate::syntax::boundary::Standard;
 
@@ -297,17 +297,28 @@ pub trait AsUpperCamel {
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-impl<I: Identifier + ?Sized> AsUpperCamel for I {
+impl<I: AsTypedIdent + ?Sized> AsUpperCamel for I {
     #[inline]
     fn as_upper_camel(&self) -> UpperCamel<'_> {
-        UpperCamel(Canonical::new::<I, Standard>(self.as_str(), '_'))
+        UpperCamel(Canonical::new::<I, Standard>(
+            self.as_typed_ident().as_str(),
+            '_',
+        ))
     }
     #[inline]
     fn as_upper_camel_decorated(&self) -> UpperCamelDecorated<'_> {
-        UpperCamelDecorated(Decorated::new::<I, Standard>(self.as_str(), '_', None))
+        UpperCamelDecorated(Decorated::new::<I, Standard>(
+            self.as_typed_ident().as_str(),
+            '_',
+            None,
+        ))
     }
     #[inline]
     fn as_upper_camel_delimited(&self) -> UpperCamelDelimited<'_> {
-        UpperCamelDelimited(Delimited::new::<I, Standard>(self.as_str(), '_', None))
+        UpperCamelDelimited(Delimited::new::<I, Standard>(
+            self.as_typed_ident().as_str(),
+            '_',
+            None,
+        ))
     }
 }

@@ -3,7 +3,7 @@
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-use crate::Identifier;
+use crate::AsTypedIdent;
 use crate::fmt::delimited::{Canonical, Decorated};
 
 // =============================================================================
@@ -221,13 +221,13 @@ pub trait AsLowerKebab {
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-impl<I: Identifier + ?Sized> AsLowerKebab for I {
+impl<I: AsTypedIdent + ?Sized> AsLowerKebab for I {
     #[inline]
     fn as_lower_kebab(&self) -> LowerKebab<'_> {
-        LowerKebab(Canonical::new::<I>(self.as_str(), '-'))
+        LowerKebab(Canonical::new::<I>(self.as_typed_ident().as_str(), '-'))
     }
     #[inline]
     fn as_lower_kebab_decorated(&self) -> LowerKebabDecorated<'_> {
-        LowerKebabDecorated(Decorated::new::<I>(self.as_str(), '-'))
+        LowerKebabDecorated(Decorated::new::<I>(self.as_typed_ident().as_str(), '-'))
     }
 }

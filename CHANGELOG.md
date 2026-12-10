@@ -10,14 +10,22 @@ release during this time, including patch releases.
 
 ## [Unreleased]
 
-## [0.0.4]
+### Added
+
+- Traits for dealing with specific generic situations; `AsTypedIdent`, `ToTypedIdent`, and `TypedIdent`.
+
+### Breaking Changes
+
+- Severely changed `Identifier` trait to only contain syntax configurations.
+
+## [0.0.4] - 2026-11-11
 
 ### Added
 
 - Added `Error` trait impl to `Error` and `SyntaxError` types.
 - Added a new `serde` feature that enables `Deserialize` and `Serialize` on most types.
 
-## [0.0.3]
+## [0.0.3] - 2026-10-16
 
 ### Added
 

@@ -6,7 +6,7 @@
 use crate::helpers::{
     Boundaries, Format, OptionsExt, SpecificOptions, TestIdent, TestResult, TypeLabel,
 };
-use typed_ident::Identifier;
+use typed_ident::TypedIdent;
 use typed_ident::presets::generic::*;
 use typed_ident::syntax::boundary::{Options, options};
 use typed_ident::syntax::profile::{Ascii, CharProfile, Strict, Unicode};
@@ -29,7 +29,7 @@ macro_rules! test_assertion {
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-fn test_ident_pass<I: Identifier + TypeLabel + ?Sized>(
+fn test_ident_pass<I: TypedIdent + TypeLabel + ?Sized>(
     test: &TestIdent,
     boundaries: &Boundaries,
 ) -> TestResult {
@@ -209,7 +209,7 @@ fn test_ident_pass<I: Identifier + TypeLabel + ?Sized>(
 }
 
 // -----------------------------------------------------------------------------
-fn test_ident_fail<I: Identifier + TypeLabel + ?Sized>(test: &TestIdent) -> TestResult {
+fn test_ident_fail<I: TypedIdent + TypeLabel + ?Sized>(test: &TestIdent) -> TestResult {
     let type_label = I::type_label();
     match I::new(test.name) {
         Ok(_ident) => {
