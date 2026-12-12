@@ -3,7 +3,8 @@
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-use crate::{AsTypedIdent, Error, Fragment, Ident};
+use crate::syntax::{Boundary, CasedProfile, Delimiter};
+use crate::{AsTypedIdent, Error, Ident};
 
 // =============================================================================
 // TRAITS
@@ -11,8 +12,7 @@ use crate::{AsTypedIdent, Error, Fragment, Ident};
 
 // -----------------------------------------------------------------------------
 mod sealed {
-    use crate::Ident;
-    use crate::syntax::{Boundary, CasedProfile, Delimiter};
+    use super::*;
 
     pub trait Sealed {}
     impl<B: Boundary, D: Delimiter, P: CasedProfile> Sealed for Ident<B, D, P> {}
@@ -51,6 +51,7 @@ mod sealed {
 /// # use typed_ident::presets::unicode::*;
 /// fn print_segments<I: TypedIdent + ?Sized>(ident: &str) -> Result<(), Error> {
 ///     let ident = I::new(ident)?;
+///     let ident = ident.as_typed_ident();
 ///     println!("segments:");
 ///     for s in ident.segments() {
 ///         println!("- {s:?}");
@@ -83,51 +84,20 @@ mod sealed {
 /// ```
 #[allow(clippy::type_complexity)]
 pub trait TypedIdent: AsTypedIdent + sealed::Sealed {
-    /// Converts a fragment to an identifier.
-    ///
-    /// See the [`Ident::from_fragment`] documentation for details.
-    #[inline]
-    fn from_fragment(
-        fragment: &Fragment<Self::Boundary, Self::Delimiter, Self::Profile>,
-    ) -> Result<&Ident<Self::Boundary, Self::Delimiter, Self::Profile>, Error> {
-        Ident::from_fragment(fragment)
-    }
-
     /// Converts a string slice to an identifier.
     ///
     /// See the [`Ident::new`] documentation for details.
-    #[inline]
-    fn new<S>(s: &S) -> Result<&Ident<Self::Boundary, Self::Delimiter, Self::Profile>, Error>
+    fn new<S>(s: &S) -> Result<&Self, Error>
     where
-        S: AsRef<str> + ?Sized,
-    {
-        Ident::new(s)
-    }
+        S: AsRef<str> + ?Sized;
 
     /// Converts an allocated string to a boxed identifier.
     ///
     /// See the [`Ident::new_boxed`] documentation for details.
     #[cfg(feature = "alloc")]
-    #[inline]
-    fn new_boxed<S>(
-        s: S,
-    ) -> Result<std_alloc::boxed::Box<Ident<Self::Boundary, Self::Delimiter, Self::Profile>>, Error>
+    fn new_boxed<S>(s: S) -> Result<std_alloc::boxed::Box<Self>, Error>
     where
-        S: Into<std_alloc::string::String>,
-    {
-        Ident::new_boxed(s)
-    }
-
-    /// Constructs a new ident buffer for this type.
-    ///
-    /// See the [`FragmentBuf`] documentation for details.
-    ///
-    /// [`FragmentBuf`]: crate::FragmentBuf
-    #[cfg(feature = "alloc")]
-    #[inline]
-    fn new_fragment_buffer() -> crate::FragmentBuf<Self::Boundary, Self::Delimiter, Self::Profile> {
-        crate::FragmentBuf::new()
-    }
+        S: Into<std_alloc::string::String>;
 }
 
 // =============================================================================
@@ -135,4 +105,21 @@ pub trait TypedIdent: AsTypedIdent + sealed::Sealed {
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-impl<T: AsTypedIdent + sealed::Sealed + ?Sized> TypedIdent for T {}
+impl<B: Boundary, D: Delimiter, P: CasedProfile> TypedIdent for Ident<B, D, P> {
+    #[inline]
+    fn new<S>(s: &S) -> Result<&Self, Error>
+    where
+        S: AsRef<str> + ?Sized,
+    {
+        Ident::new(s)
+    }
+
+    #[cfg(feature = "alloc")]
+    #[inline]
+    fn new_boxed<S>(s: S) -> Result<std_alloc::boxed::Box<Self>, Error>
+    where
+        S: Into<std_alloc::string::String>,
+    {
+        Ident::new_boxed(s)
+    }
+}

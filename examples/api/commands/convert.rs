@@ -20,6 +20,7 @@ use typed_ident::{Error, TypedIdent};
 // -----------------------------------------------------------------------------
 fn reformat_from<I: TypedIdent + ?Sized>(cli: &Cli, ident: &str) -> Result<(), Error> {
     let ident = I::new(ident)?;
+    let ident = ident.as_typed_ident();
     let Some(to) = cli.to else {
         panic!("you need to provide a --to conversion option to say what to convert to");
     };

@@ -13,6 +13,8 @@ mod identifier;
 pub(crate) mod pattern;
 mod segment;
 pub(crate) mod slice_index;
+#[cfg(feature = "proc-macro")]
+mod to_proc_ident;
 pub(crate) mod type_erased;
 mod typed_ident;
 
@@ -37,4 +39,6 @@ pub use fragment::Fragment;
 pub use ident::*;
 pub use identifier::*;
 pub use segment::*;
+#[cfg(feature = "proc-macro")]
+pub use to_proc_ident::*;
 pub use typed_ident::*;

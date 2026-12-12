@@ -13,6 +13,7 @@ release during this time, including patch releases.
 ### Added
 
 - Traits for dealing with specific generic situations; `AsTypedIdent`, `ToTypedIdent`, and `TypedIdent`.
+- Added support for converting from/to `proc_macro2::Ident`, `proc_macro2::TokenTree`, and `quote` traits.
 
 ### Breaking Changes
 
