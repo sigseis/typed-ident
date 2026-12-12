@@ -16,7 +16,7 @@ use typed_ident::{Error, TypedIdent};
 // -----------------------------------------------------------------------------
 fn ident_segments<I: TypedIdent + ?Sized>(ident: &str) -> Option<Error> {
     let ident = match I::new(ident) {
-        Ok(ident) => ident,
+        Ok(ident) => ident.as_typed_ident(),
         Err(error) => return Some(error),
     };
     println!("{ident} segments:");

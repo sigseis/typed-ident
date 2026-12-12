@@ -21,6 +21,8 @@ all-features = true
 
 # ------------------------------------------------------------------------------
 [dependencies]
+proc-macro2 = { version = "1", optional = true }
+quote = { version = "1", optional = true }
 serde = { version = "1", optional = true }
 unicode-ident = { version = "1", optional = true }
 unicode-segmentation = { version = "1", optional = true }
@@ -55,17 +57,32 @@ default = [
 ]
 
 # ------------------------------------------------------------------------------
-# Optionally, you can enable modules that contain allocation routines.
+# For types and modules that contain allocation routines.
 # ------------------------------------------------------------------------------
 alloc = []
 
 # ------------------------------------------------------------------------------
-# If you'd like to enable serialization and deserialization, use these options.
+# Enables conversion to/from proc-macro2 `Ident` to typed-ident `Ident`.
+#
+# Note: It doesn't make sense to use this without `alloc` or `unicode`, since
+#       the types are already allocated Unicode identifiers for proc-macro2.
+# ------------------------------------------------------------------------------
+proc-macro = ["dep:proc-macro2", "alloc", "unicode"]
+
+# ------------------------------------------------------------------------------
+# Enables using typed-ident `Ident`s directly within a `quote!` operation.
+#
+# Note: It doesn't make sense to use this without `proc-macro2` support.
+# ------------------------------------------------------------------------------
+quote = ["dep:quote", "proc-macro"]
+
+# ------------------------------------------------------------------------------
+# For serde-driven serialization and deserialization.
 # ------------------------------------------------------------------------------
 serde = ["dep:serde"]
 
 # ------------------------------------------------------------------------------
-# If Unicode is enabled, we will need to have XID and segmentation support.
+# For unicode character processing support (Unicode identifiers use these).
 # ------------------------------------------------------------------------------
 unicode = [
     "dep:unicode-ident",
