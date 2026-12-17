@@ -18,13 +18,11 @@
 // -----------------------------------------------------------------------------
 use crate::str::cast_as_ident_with;
 use crate::str::segmented_display::{
-    LowerCamel, LowerCamelDecorated, LowerCamelDelimited, LowerKebab, LowerKebabDecorated,
-    LowerSnake, LowerSnakeDecorated, SegmentedDisplay, UpperCamel, UpperCamelDecorated,
-    UpperCamelDelimited, UpperKebab, UpperKebabDecorated, UpperSnake, UpperSnakeDecorated,
-};
-use crate::str::segmented_hybrid_display::{
-    LowerHybrid, LowerHybridDecorated, LowerHybridDelimited, SegmentedHybridDisplay, UpperHybrid,
-    UpperHybridDecorated, UpperHybridDelimited,
+    LowerCamel, LowerCamelDecorated, LowerCamelDelimited, LowerHybrid, LowerHybridDecorated,
+    LowerHybridDelimited, LowerKebab, LowerKebabDecorated, LowerSnake, LowerSnakeDecorated,
+    SegmentedDisplay, UpperCamel, UpperCamelDecorated, UpperCamelDelimited, UpperHybrid,
+    UpperHybridDecorated, UpperHybridDelimited, UpperKebab, UpperKebabDecorated, UpperSnake,
+    UpperSnakeDecorated,
 };
 use crate::syntax::boundary::{Boundary, Standard};
 use crate::syntax::delimiter::AsciiFlatLine;
@@ -1178,7 +1176,7 @@ pub fn as_upper_snake_decorated(s: &str) -> UpperSnakeDecorated<'_> {
 #[must_use = "formatting operations return displayable types, the original string is unmodified"]
 pub fn as_lower_camel_with<B: Boundary + 'static>(s: &str) -> LowerCamel<'_> {
     use crate::fmt::AsLowerCamel;
-    SegmentedDisplay::new(s, |s| cast_as_ident_with::<B>(s).as_lower_camel())
+    SegmentedDisplay::new(s, |s, _| cast_as_ident_with::<B>(s).as_lower_camel())
 }
 
 /// Formats an identifier in lower-camel format, using decorated form, with an
@@ -1194,7 +1192,9 @@ pub fn as_lower_camel_with<B: Boundary + 'static>(s: &str) -> LowerCamel<'_> {
 #[must_use = "formatting operations return displayable types, the original string is unmodified"]
 pub fn as_lower_camel_decorated_with<B: Boundary + 'static>(s: &str) -> LowerCamelDecorated<'_> {
     use crate::fmt::AsLowerCamel;
-    SegmentedDisplay::new(s, |s| cast_as_ident_with::<B>(s).as_lower_camel_decorated())
+    SegmentedDisplay::new(s, |s, _| {
+        cast_as_ident_with::<B>(s).as_lower_camel_decorated()
+    })
 }
 
 /// Formats an identifier in lower-camel format, using delimited form, with an
@@ -1210,7 +1210,9 @@ pub fn as_lower_camel_decorated_with<B: Boundary + 'static>(s: &str) -> LowerCam
 #[must_use = "formatting operations return displayable types, the original string is unmodified"]
 pub fn as_lower_camel_delimited_with<B: Boundary + 'static>(s: &str) -> LowerCamelDelimited<'_> {
     use crate::fmt::AsLowerCamel;
-    SegmentedDisplay::new(s, |s| cast_as_ident_with::<B>(s).as_lower_camel_delimited())
+    SegmentedDisplay::new(s, |s, _| {
+        cast_as_ident_with::<B>(s).as_lower_camel_delimited()
+    })
 }
 
 /// Formats an identifier in lower-hybrid format, using canonical form, with an
@@ -1229,7 +1231,7 @@ pub fn as_lower_hybrid_with<B: Boundary + 'static>(
     default_delim: AsciiFlatLine,
 ) -> LowerHybrid<'_> {
     use crate::fmt::AsLowerHybrid;
-    SegmentedHybridDisplay::new(s, default_delim, |s, d| {
+    SegmentedDisplay::with_param(s, default_delim, |s, d| {
         cast_as_ident_with::<B>(s).as_lower_hybrid(d)
     })
 }
@@ -1250,7 +1252,7 @@ pub fn as_lower_hybrid_decorated_with<B: Boundary + 'static>(
     default_delim: AsciiFlatLine,
 ) -> LowerHybridDecorated<'_> {
     use crate::fmt::AsLowerHybrid;
-    SegmentedHybridDisplay::new(s, default_delim, |s, d| {
+    SegmentedDisplay::with_param(s, default_delim, |s, d| {
         cast_as_ident_with::<B>(s).as_lower_hybrid_decorated(d)
     })
 }
@@ -1271,7 +1273,7 @@ pub fn as_lower_hybrid_delimited_with<B: Boundary + 'static>(
     default_delim: AsciiFlatLine,
 ) -> LowerHybridDelimited<'_> {
     use crate::fmt::AsLowerHybrid;
-    SegmentedHybridDisplay::new(s, default_delim, |s, d| {
+    SegmentedDisplay::with_param(s, default_delim, |s, d| {
         cast_as_ident_with::<B>(s).as_lower_hybrid_delimited(d)
     })
 }
@@ -1289,7 +1291,7 @@ pub fn as_lower_hybrid_delimited_with<B: Boundary + 'static>(
 #[must_use = "formatting operations return displayable types, the original string is unmodified"]
 pub fn as_lower_kebab_with<B: Boundary + 'static>(s: &str) -> LowerKebab<'_> {
     use crate::fmt::AsLowerKebab;
-    SegmentedDisplay::new(s, |s| cast_as_ident_with::<B>(s).as_lower_kebab())
+    SegmentedDisplay::new(s, |s, _| cast_as_ident_with::<B>(s).as_lower_kebab())
 }
 
 /// Formats an identifier in lower-kebab format, using decorated form, with an
@@ -1305,7 +1307,9 @@ pub fn as_lower_kebab_with<B: Boundary + 'static>(s: &str) -> LowerKebab<'_> {
 #[must_use = "formatting operations return displayable types, the original string is unmodified"]
 pub fn as_lower_kebab_decorated_with<B: Boundary + 'static>(s: &str) -> LowerKebabDecorated<'_> {
     use crate::fmt::AsLowerKebab;
-    SegmentedDisplay::new(s, |s| cast_as_ident_with::<B>(s).as_lower_kebab_decorated())
+    SegmentedDisplay::new(s, |s, _| {
+        cast_as_ident_with::<B>(s).as_lower_kebab_decorated()
+    })
 }
 
 /// Formats an identifier in lower-snake format, using canonical form, with an
@@ -1321,7 +1325,7 @@ pub fn as_lower_kebab_decorated_with<B: Boundary + 'static>(s: &str) -> LowerKeb
 #[must_use = "formatting operations return displayable types, the original string is unmodified"]
 pub fn as_lower_snake_with<B: Boundary + 'static>(s: &str) -> LowerSnake<'_> {
     use crate::fmt::AsLowerSnake;
-    SegmentedDisplay::new(s, |s| cast_as_ident_with::<B>(s).as_lower_snake())
+    SegmentedDisplay::new(s, |s, _| cast_as_ident_with::<B>(s).as_lower_snake())
 }
 
 /// Formats an identifier in lower-snake format, using decorated form, with an
@@ -1337,7 +1341,9 @@ pub fn as_lower_snake_with<B: Boundary + 'static>(s: &str) -> LowerSnake<'_> {
 #[must_use = "formatting operations return displayable types, the original string is unmodified"]
 pub fn as_lower_snake_decorated_with<B: Boundary + 'static>(s: &str) -> LowerSnakeDecorated<'_> {
     use crate::fmt::AsLowerSnake;
-    SegmentedDisplay::new(s, |s| cast_as_ident_with::<B>(s).as_lower_snake_decorated())
+    SegmentedDisplay::new(s, |s, _| {
+        cast_as_ident_with::<B>(s).as_lower_snake_decorated()
+    })
 }
 
 /// Formats an identifier in upper-camel format, using canonical form, with an
@@ -1353,7 +1359,7 @@ pub fn as_lower_snake_decorated_with<B: Boundary + 'static>(s: &str) -> LowerSna
 #[must_use = "formatting operations return displayable types, the original string is unmodified"]
 pub fn as_upper_camel_with<B: Boundary + 'static>(s: &str) -> UpperCamel<'_> {
     use crate::fmt::AsUpperCamel;
-    SegmentedDisplay::new(s, |s| cast_as_ident_with::<B>(s).as_upper_camel())
+    SegmentedDisplay::new(s, |s, _| cast_as_ident_with::<B>(s).as_upper_camel())
 }
 
 /// Formats an identifier in upper-camel format, using decorated form, with an
@@ -1369,7 +1375,9 @@ pub fn as_upper_camel_with<B: Boundary + 'static>(s: &str) -> UpperCamel<'_> {
 #[must_use = "formatting operations return displayable types, the original string is unmodified"]
 pub fn as_upper_camel_decorated_with<B: Boundary + 'static>(s: &str) -> UpperCamelDecorated<'_> {
     use crate::fmt::AsUpperCamel;
-    SegmentedDisplay::new(s, |s| cast_as_ident_with::<B>(s).as_upper_camel_decorated())
+    SegmentedDisplay::new(s, |s, _| {
+        cast_as_ident_with::<B>(s).as_upper_camel_decorated()
+    })
 }
 
 /// Formats an identifier in upper-camel format, using delimited form, with an
@@ -1385,7 +1393,9 @@ pub fn as_upper_camel_decorated_with<B: Boundary + 'static>(s: &str) -> UpperCam
 #[must_use = "formatting operations return displayable types, the original string is unmodified"]
 pub fn as_upper_camel_delimited_with<B: Boundary + 'static>(s: &str) -> UpperCamelDelimited<'_> {
     use crate::fmt::AsUpperCamel;
-    SegmentedDisplay::new(s, |s| cast_as_ident_with::<B>(s).as_upper_camel_delimited())
+    SegmentedDisplay::new(s, |s, _| {
+        cast_as_ident_with::<B>(s).as_upper_camel_delimited()
+    })
 }
 
 /// Formats an identifier in upper-hybrid format, using canonical form, with an
@@ -1404,7 +1414,7 @@ pub fn as_upper_hybrid_with<B: Boundary + 'static>(
     default_delim: AsciiFlatLine,
 ) -> UpperHybrid<'_> {
     use crate::fmt::AsUpperHybrid;
-    SegmentedHybridDisplay::new(s, default_delim, |s, d| {
+    SegmentedDisplay::with_param(s, default_delim, |s, d| {
         cast_as_ident_with::<B>(s).as_upper_hybrid(d)
     })
 }
@@ -1425,7 +1435,7 @@ pub fn as_upper_hybrid_decorated_with<B: Boundary + 'static>(
     default_delim: AsciiFlatLine,
 ) -> UpperHybridDecorated<'_> {
     use crate::fmt::AsUpperHybrid;
-    SegmentedHybridDisplay::new(s, default_delim, |s, d| {
+    SegmentedDisplay::with_param(s, default_delim, |s, d| {
         cast_as_ident_with::<B>(s).as_upper_hybrid_decorated(d)
     })
 }
@@ -1446,7 +1456,7 @@ pub fn as_upper_hybrid_delimited_with<B: Boundary + 'static>(
     default_delim: AsciiFlatLine,
 ) -> UpperHybridDelimited<'_> {
     use crate::fmt::AsUpperHybrid;
-    SegmentedHybridDisplay::new(s, default_delim, |s, d| {
+    SegmentedDisplay::with_param(s, default_delim, |s, d| {
         cast_as_ident_with::<B>(s).as_upper_hybrid_delimited(d)
     })
 }
@@ -1464,7 +1474,7 @@ pub fn as_upper_hybrid_delimited_with<B: Boundary + 'static>(
 #[must_use = "formatting operations return displayable types, the original string is unmodified"]
 pub fn as_upper_kebab_with<B: Boundary + 'static>(s: &str) -> UpperKebab<'_> {
     use crate::fmt::AsUpperKebab;
-    SegmentedDisplay::new(s, |s| cast_as_ident_with::<B>(s).as_upper_kebab())
+    SegmentedDisplay::new(s, |s, _| cast_as_ident_with::<B>(s).as_upper_kebab())
 }
 
 /// Formats an identifier in upper-kebab format, using decorated form, with an
@@ -1480,7 +1490,9 @@ pub fn as_upper_kebab_with<B: Boundary + 'static>(s: &str) -> UpperKebab<'_> {
 #[must_use = "formatting operations return displayable types, the original string is unmodified"]
 pub fn as_upper_kebab_decorated_with<B: Boundary + 'static>(s: &str) -> UpperKebabDecorated<'_> {
     use crate::fmt::AsUpperKebab;
-    SegmentedDisplay::new(s, |s| cast_as_ident_with::<B>(s).as_upper_kebab_decorated())
+    SegmentedDisplay::new(s, |s, _| {
+        cast_as_ident_with::<B>(s).as_upper_kebab_decorated()
+    })
 }
 
 /// Formats an identifier in upper-snake format, using canonical form, with an
@@ -1496,7 +1508,7 @@ pub fn as_upper_kebab_decorated_with<B: Boundary + 'static>(s: &str) -> UpperKeb
 #[must_use = "formatting operations return displayable types, the original string is unmodified"]
 pub fn as_upper_snake_with<B: Boundary + 'static>(s: &str) -> UpperSnake<'_> {
     use crate::fmt::AsUpperSnake;
-    SegmentedDisplay::new(s, |s| cast_as_ident_with::<B>(s).as_upper_snake())
+    SegmentedDisplay::new(s, |s, _| cast_as_ident_with::<B>(s).as_upper_snake())
 }
 
 /// Formats an identifier in upper-snake format, using decorated form, with an
@@ -1512,5 +1524,7 @@ pub fn as_upper_snake_with<B: Boundary + 'static>(s: &str) -> UpperSnake<'_> {
 #[must_use = "formatting operations return displayable types, the original string is unmodified"]
 pub fn as_upper_snake_decorated_with<B: Boundary + 'static>(s: &str) -> UpperSnakeDecorated<'_> {
     use crate::fmt::AsUpperSnake;
-    SegmentedDisplay::new(s, |s| cast_as_ident_with::<B>(s).as_upper_snake_decorated())
+    SegmentedDisplay::new(s, |s, _| {
+        cast_as_ident_with::<B>(s).as_upper_snake_decorated()
+    })
 }

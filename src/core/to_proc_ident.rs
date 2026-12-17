@@ -12,17 +12,22 @@ mod tests;
 // =============================================================================
 
 // -----------------------------------------------------------------------------
+use crate::intermediate::FromIntermediate;
 use crate::syntax::{Boundary, CasedProfile, Delimiter, SubsetOf, boundary, delimiter, profile};
-use crate::{Ident, Identifier, ToTypedIdent};
+use crate::{Error, Ident, Identifier, ToTypedIdent};
 use proc_macro2::{Span, TokenTree};
 use std_alloc::borrow::Cow;
 use std_alloc::boxed::Box;
-use std_alloc::string::ToString;
+use std_alloc::string::{String, ToString};
 
 // =============================================================================
 // CONSTANTS
 // =============================================================================
 
+// -----------------------------------------------------------------------------
+// TODO: We should automate grabbing these from somewhere and bake them into one
+//       table instead of two (we can also probably do some efficient hashing).
+//       (https://raw.githubusercontent.com/rust-lang/reference/master/src/keywords.md)
 // -----------------------------------------------------------------------------
 const RESERVED_IDENTIFIERS: &[&str] = &[
     "abstract", "become", "box", "do", "final", "gen", "macro", "override", "priv", "try",
@@ -147,6 +152,20 @@ pub trait ToProcIdent {
 }
 
 // =============================================================================
+// FUNCTIONS
+// =============================================================================
+
+// -----------------------------------------------------------------------------
+fn extract_ident_string(ident: &proc_macro2::Ident) -> String {
+    const RAW_IDENT_PREFIX: &str = "r#";
+    let mut ident = ident.to_string();
+    if ident.starts_with(RAW_IDENT_PREFIX) {
+        ident.replace_range(0..RAW_IDENT_PREFIX.len(), "");
+    }
+    ident
+}
+
+// =============================================================================
 // TRAIT IMPLS
 // =============================================================================
 
@@ -177,46 +196,55 @@ where
         }
     }
 
-    #[inline]
+    #[inline(always)]
     fn to_proc_ident_non_keyword(&self, span: Span) -> proc_macro2::Ident {
         proc_macro2::Ident::new(self.as_str(), span)
     }
 
-    #[inline]
+    #[inline(always)]
     fn to_proc_ident_raw(&self, span: Span) -> proc_macro2::Ident {
         proc_macro2::Ident::new_raw(self.as_str(), span)
     }
 }
 
 // -----------------------------------------------------------------------------
-impl<B: Boundary, D: Delimiter, P: CasedProfile> From<proc_macro2::Ident> for Box<Ident<B, D, P>>
-where
-    D: SubsetOf<delimiter::LowLine>,
-    P: SubsetOf<profile::Mixed<profile::Unicode>>,
-{
+impl<I: Identifier + ?Sized> FromIntermediate<I> for proc_macro2::Ident {
     #[inline(always)]
-    fn from(ident: proc_macro2::Ident) -> Self {
-        From::from(&ident)
+    fn from_intermediate(intermediate: String) -> Result<Self, Error> {
+        let ident = intermediate.as_str();
+        if RESERVED_IDENTIFIERS
+            .binary_search(&ident)
+            .or_else(|_| STRICT_IDENTIFIERS.binary_search(&ident))
+            .is_ok()
+        {
+            Ok(proc_macro2::Ident::new_raw(ident, Span::call_site()))
+        } else {
+            Ok(proc_macro2::Ident::new(ident, Span::call_site()))
+        }
     }
 }
 
 // -----------------------------------------------------------------------------
-impl<'a, B: Boundary, D: Delimiter, P: CasedProfile> From<&'a proc_macro2::Ident>
+impl<B: Boundary, D: Delimiter, P: CasedProfile> TryFrom<proc_macro2::Ident>
     for Box<Ident<B, D, P>>
-where
-    D: SubsetOf<delimiter::LowLine>,
-    P: SubsetOf<profile::Mixed<profile::Unicode>>,
 {
-    #[inline]
-    fn from(ident: &'a proc_macro2::Ident) -> Self {
-        const RAW_IDENT_PREFIX: &str = "r#";
-        let mut ident = ident.to_string();
-        if ident.starts_with(RAW_IDENT_PREFIX) {
-            ident.replace_range(0..RAW_IDENT_PREFIX.len(), "");
-        }
+    type Error = Error;
 
-        // The defined identifier is exactly the same as `typed_ident::Ident`.
-        Ident::new_boxed_unchecked(ident)
+    #[inline(always)]
+    fn try_from(value: proc_macro2::Ident) -> Result<Self, Self::Error> {
+        TryFrom::try_from(&value)
+    }
+}
+
+// -----------------------------------------------------------------------------
+impl<'a, B: Boundary, D: Delimiter, P: CasedProfile> TryFrom<&'a proc_macro2::Ident>
+    for Box<Ident<B, D, P>>
+{
+    type Error = Error;
+
+    #[inline]
+    fn try_from(value: &'a proc_macro2::Ident) -> Result<Self, Self::Error> {
+        Ident::new_boxed(extract_ident_string(value))
     }
 }
 
@@ -224,7 +252,8 @@ where
 impl ToTypedIdent for proc_macro2::Ident {
     #[inline]
     fn to_typed_ident(&self) -> Cow<'_, Ident<Self::Boundary, Self::Delimiter, Self::Profile>> {
-        Cow::Owned(From::from(self))
+        // The defined identifier is exactly the same as `typed_ident::Ident`.
+        Cow::Owned(Ident::new_boxed_unchecked(extract_ident_string(self)))
     }
 }
 
