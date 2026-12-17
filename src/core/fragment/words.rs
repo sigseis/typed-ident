@@ -23,7 +23,7 @@ use core::marker::PhantomData;
 
 /// An iterator over the words of a fragments.
 ///
-/// This struct is created with the [`words`] method on [`Chunk`]. See its
+/// This struct is created with the [`words`] method on [`Fragment`]. See its
 /// documentation for more.
 ///
 /// Unlike other similar iterators, this one does not have the ability to access
@@ -31,7 +31,7 @@ use core::marker::PhantomData;
 /// since the iterator skips sections of the underlying string it can be hard to
 /// reason about these values.
 ///
-/// [`words`]: Chunk::words
+/// [`words`]: Fragment::words
 #[repr(transparent)]
 pub struct Words<'a, B, D, P: Profile> {
     syntax: PhantomData<&'a Chunk<B, D, P>>,

@@ -20,7 +20,7 @@ use core::marker::PhantomData;
 /// [`type_erased`]: crate::fragment::ChunkedSegments::type_erased
 #[repr(transparent)]
 pub struct ChunkedStrSegments<'a, D> {
-    delimiter: PhantomData<D>,
+    delimiter: PhantomData<&'a D>,
     inner: &'a str,
 }
 
@@ -42,7 +42,7 @@ impl<'a, D> ChunkedStrSegments<'a, D> {
 
     #[must_use]
     #[inline]
-    pub(super) fn new(fragment: &'a str) -> Self {
+    pub(crate) fn new(fragment: &'a str) -> Self {
         Self {
             delimiter: PhantomData,
             inner: fragment,

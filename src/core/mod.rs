@@ -13,6 +13,8 @@ mod identifier;
 pub(crate) mod pattern;
 mod segment;
 pub(crate) mod slice_index;
+#[cfg(feature = "unicode")]
+pub mod str;
 #[cfg(feature = "proc-macro")]
 mod to_proc_ident;
 pub(crate) mod type_erased;
