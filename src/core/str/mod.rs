@@ -9,7 +9,6 @@ pub mod convert;
 pub mod fmt;
 mod segmented;
 mod segmented_display;
-mod segmented_hybrid_display;
 mod str;
 
 // =============================================================================

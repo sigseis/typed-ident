@@ -98,6 +98,17 @@ pub trait TypedIdent: AsTypedIdent + sealed::Sealed {
     fn new_boxed<S>(s: S) -> Result<std_alloc::boxed::Box<Self>, Error>
     where
         S: Into<std_alloc::string::String>;
+
+    /// Constructs a new ident buffer for this type.
+    ///
+    /// See the [`FragmentBuf`] documentation for details.
+    ///
+    /// [`FragmentBuf`]: crate::FragmentBuf
+    #[cfg(feature = "alloc")]
+    #[inline]
+    fn new_fragment_buffer() -> crate::FragmentBuf<Self::Boundary, Self::Delimiter, Self::Profile> {
+        crate::FragmentBuf::new()
+    }
 }
 
 // =============================================================================

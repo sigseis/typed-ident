@@ -4,15 +4,17 @@
 
 // -----------------------------------------------------------------------------
 use crate::str::is_valid_char;
+use crate::syntax::delimiter::AsciiFlatLine;
 
 // =============================================================================
 // TYPES
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-pub struct SegmentedDisplay<'a, D> {
+pub struct SegmentedDisplay<'a, D, P = ()> {
     string: &'a str,
-    formatter: fn(&'a str) -> D,
+    formatter: fn(&'a str, P) -> D,
+    parameter: P,
 }
 
 // -----------------------------------------------------------------------------
@@ -39,17 +41,39 @@ pub type UpperSnake<'a> = SegmentedDisplay<'a, crate::fmt::delimited::UpperSnake
 pub type UpperSnakeDecorated<'a> =
     SegmentedDisplay<'a, crate::fmt::delimited::UpperSnakeDecorated<'a>>;
 
+// -----------------------------------------------------------------------------
+pub type LowerHybrid<'a> =
+    SegmentedDisplay<'a, crate::fmt::bounded::LowerHybrid<'a>, AsciiFlatLine>;
+pub type LowerHybridDecorated<'a> =
+    SegmentedDisplay<'a, crate::fmt::bounded::LowerHybridDecorated<'a>, AsciiFlatLine>;
+pub type LowerHybridDelimited<'a> =
+    SegmentedDisplay<'a, crate::fmt::bounded::LowerHybridDelimited<'a>, AsciiFlatLine>;
+pub type UpperHybrid<'a> =
+    SegmentedDisplay<'a, crate::fmt::bounded::UpperHybrid<'a>, AsciiFlatLine>;
+pub type UpperHybridDecorated<'a> =
+    SegmentedDisplay<'a, crate::fmt::bounded::UpperHybridDecorated<'a>, AsciiFlatLine>;
+pub type UpperHybridDelimited<'a> =
+    SegmentedDisplay<'a, crate::fmt::bounded::UpperHybridDelimited<'a>, AsciiFlatLine>;
+
 // =============================================================================
 // IMPLS
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-impl<'a, D: core::fmt::Display> SegmentedDisplay<'a, D> {
+impl<'a, D: core::fmt::Display, P> SegmentedDisplay<'a, D, P> {
     #[inline(always)]
-    pub fn new(s: &'a str, formatter: fn(&'a str) -> D) -> Self {
+    pub fn new(s: &'a str, formatter: fn(&'a str, P) -> D) -> Self
+    where
+        P: Default,
+    {
+        Self::with_param(s, P::default(), formatter)
+    }
+    #[inline(always)]
+    pub fn with_param(s: &'a str, parameter: P, formatter: fn(&'a str, P) -> D) -> Self {
         Self {
             string: s,
             formatter,
+            parameter,
         }
     }
 }
@@ -59,7 +83,7 @@ impl<'a, D: core::fmt::Display> SegmentedDisplay<'a, D> {
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-impl<'a, D: core::fmt::Display> core::fmt::Display for SegmentedDisplay<'a, D> {
+impl<'a, D: core::fmt::Display, P: Copy> core::fmt::Display for SegmentedDisplay<'a, D, P> {
     #[inline]
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         let mut string = self.string;
@@ -80,7 +104,7 @@ impl<'a, D: core::fmt::Display> core::fmt::Display for SegmentedDisplay<'a, D> {
                 .find(|c: char| !is_valid_char(c))
                 .map(|idx| string.split_at(idx))
                 .unwrap_or((string, ""));
-            write!(f, "{}", (self.formatter)(left))?;
+            write!(f, "{}", (self.formatter)(left, self.parameter))?;
             string = right;
         }
         Ok(())

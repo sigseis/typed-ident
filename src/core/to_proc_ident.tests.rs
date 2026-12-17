@@ -24,7 +24,10 @@ const TEST_NON_KEYWORD_IDENTIFIERS: &[&str] = &["CamelCase", "_test_ident", "sna
 
 // -----------------------------------------------------------------------------
 macro_rules! test_reserved_raw_panic {
-    (module=$module:ident, test_value=$test_value:literal, ) => {
+    (
+        module=$module:ident,
+        test_value=$test_value:literal,
+    ) => {
         mod $module {
             use super::*;
 
@@ -32,15 +35,14 @@ macro_rules! test_reserved_raw_panic {
             #[cfg(feature = "quote")]
             #[should_panic]
             fn quoted_typed_ident_panics() {
-
-                let ident = ascii::CamelIdent::new_unchecked("_");
+                let ident = ascii::CamelIdent::new_unchecked($test_value);
                 let _ = quote::quote!(#ident);
             }
 
             #[test]
             #[should_panic]
             fn to_proc_ident_panics() {
-                let ident = ascii::CamelIdent::new_unchecked("_");
+                let ident = ascii::CamelIdent::new_unchecked($test_value);
                 let _ = ident.to_proc_ident(Span::call_site());
             }
         }

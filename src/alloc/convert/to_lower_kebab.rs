@@ -6,7 +6,7 @@
 use crate::fmt::AsLowerKebab;
 use crate::intermediate::FromIntermediate;
 use crate::syntax::Profile;
-use crate::{AsTypedIdent, Error, Identifier};
+use crate::{Error, Identifier, ToTypedIdent};
 use core::fmt::Write;
 use std_alloc::string::String;
 
@@ -177,13 +177,13 @@ pub trait ToLowerKebab: Identifier {
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-impl<I: AsTypedIdent + ?Sized> ToLowerKebab for I {
+impl<I: ToTypedIdent + ?Sized> ToLowerKebab for I {
     #[inline]
     fn to_lower_kebab<T>(&self) -> Result<T, Error>
     where
         T: FromIntermediate<LowerKebabIdent<Self::Profile>>,
     {
-        let ident = self.as_typed_ident();
+        let ident = self.to_typed_ident();
         let mut string = String::with_capacity(ident.len());
         write!(string, "{}", ident.as_lower_kebab())
             .expect("failed to format an identifier into a string");
@@ -194,7 +194,7 @@ impl<I: AsTypedIdent + ?Sized> ToLowerKebab for I {
     where
         T: FromIntermediate<LowerKebabIdent<Self::Profile>>,
     {
-        let ident = self.as_typed_ident();
+        let ident = self.to_typed_ident();
         let mut string = String::with_capacity(ident.len());
         write!(string, "{}", ident.as_lower_kebab_decorated())
             .expect("failed to format an identifier into a string");

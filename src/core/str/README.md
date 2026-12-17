@@ -25,8 +25,6 @@ Strings in this module act as-if they are an [`Ident`] with the following config
 
 The difference between these functions and their `Ident` counterparts is just that the format is not *actually* validated. As such, invalid characters can be passed through these functions.
 
-That means in effect it acts as though the profile is `AllCharValues`. Such a profile does not exist, but bypassing validation like this has that effect.
-
 # What About Out-of-Profile Characters (Like Whitespace)?
 
 Since these functions bypass validation, all characters are treated as-if they were valid.
@@ -76,8 +74,17 @@ assert_eq!(
     " oneIdent  anotherIdent  evenAnother ",
 );
 assert_eq!(
-    typed_ident::str::convert::to_upper_snake(" OneIdent  another_ident  Even-Another "),
-    " ONE_IDENT  ANOTHER_IDENT  EVEN_ANOTHER ",
+    typed_ident::str::convert::to_upper_kebab(" OneIdent  another_ident  Even-Another "),
+    " ONE-IDENT  ANOTHER-IDENT  EVEN-ANOTHER ",
+);
+```
+
+This can be used to (for example) reformat a colon-delimited list of identifiers.
+
+```rust
+assert_eq!(
+    typed_ident::str::convert::to_lower_snake("ATypeName:AnotherType:OtherType"),
+    "a_type_name:another_type:other_type",
 );
 ```
 

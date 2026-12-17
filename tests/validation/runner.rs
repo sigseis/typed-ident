@@ -6,10 +6,10 @@
 use crate::helpers::{
     Boundaries, Format, OptionsExt, SpecificOptions, TestIdent, TestResult, TypeLabel,
 };
+use typed_ident::TypedIdent;
 use typed_ident::presets::generic::*;
 use typed_ident::syntax::boundary::{Options, options};
 use typed_ident::syntax::profile::{Ascii, CharProfile, Strict, Unicode};
-use typed_ident::{FragmentBuf, TypedIdent};
 
 // =============================================================================
 // MACRO
@@ -176,7 +176,7 @@ fn test_ident_pass<I: TypedIdent + TypeLabel + ?Sized>(
 
     // Test building a fragment buffer from segments
     {
-        let mut buffer = FragmentBuf::<I::Boundary, I::Delimiter, I::Profile>::new();
+        let mut buffer = I::new_fragment_buffer();
         buffer.reserve(test.name.len());
         for segment in test.segments(boundaries) {
             if let Err(error) = buffer.push(&segment) {

@@ -6,7 +6,7 @@
 use crate::fmt::AsUpperCamel;
 use crate::intermediate::FromIntermediate;
 use crate::syntax::Profile;
-use crate::{AsTypedIdent, Error, Identifier};
+use crate::{Error, Identifier, ToTypedIdent};
 use core::fmt::Write;
 use std_alloc::string::String;
 
@@ -232,13 +232,13 @@ pub trait ToUpperCamel: Identifier {
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-impl<I: AsTypedIdent + ?Sized> ToUpperCamel for I {
+impl<I: ToTypedIdent + ?Sized> ToUpperCamel for I {
     #[inline]
     fn to_upper_camel<T>(&self) -> Result<T, Error>
     where
         T: FromIntermediate<UpperCamelIdent<Self::Profile>>,
     {
-        let ident = self.as_typed_ident();
+        let ident = self.to_typed_ident();
         let mut string = String::with_capacity(ident.len());
         write!(string, "{}", ident.as_upper_camel())
             .expect("failed to format an identifier into a string");
@@ -249,7 +249,7 @@ impl<I: AsTypedIdent + ?Sized> ToUpperCamel for I {
     where
         T: FromIntermediate<UpperCamelIdent<Self::Profile>>,
     {
-        let ident = self.as_typed_ident();
+        let ident = self.to_typed_ident();
         let mut string = String::with_capacity(ident.len());
         write!(string, "{}", ident.as_upper_camel_decorated())
             .expect("failed to format an identifier into a string");
@@ -260,7 +260,7 @@ impl<I: AsTypedIdent + ?Sized> ToUpperCamel for I {
     where
         T: FromIntermediate<UpperCamelIdent<Self::Profile>>,
     {
-        let ident = self.as_typed_ident();
+        let ident = self.to_typed_ident();
         let mut string = String::with_capacity(ident.len());
         write!(string, "{}", ident.as_upper_camel_delimited())
             .expect("failed to format an identifier into a string");
