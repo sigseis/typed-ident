@@ -17,8 +17,8 @@ use std_alloc::string::String;
 /// The value passed into this type is the value post-conversion. So the target
 /// type must be something owned currently. Since this trait is not able to be
 /// implemented by the end-user, this is probably okay.
-pub trait FromIntermediate<I: Identifier + ?Sized>: Sized {
-    fn from_intermediate(intermediate: String) -> Result<Self, Error>;
+pub trait FromIntermediate<S: ?Sized, I: Identifier + ?Sized>: Sized {
+    fn from_intermediate(source: &S, intermediate: String) -> Result<Self, Error>;
 }
 
 // =============================================================================
@@ -26,17 +26,17 @@ pub trait FromIntermediate<I: Identifier + ?Sized>: Sized {
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-impl<I: Identifier + ?Sized> FromIntermediate<I> for Box<str> {
+impl<S: ?Sized, I: Identifier + ?Sized> FromIntermediate<S, I> for Box<str> {
     #[inline(always)]
-    fn from_intermediate(intermediate: String) -> Result<Self, Error> {
+    fn from_intermediate(_source: &S, intermediate: String) -> Result<Self, Error> {
         Ok(intermediate.into_boxed_str())
     }
 }
 
 // -----------------------------------------------------------------------------
-impl<I: Identifier + ?Sized> FromIntermediate<I> for String {
+impl<S: ?Sized, I: Identifier + ?Sized> FromIntermediate<S, I> for String {
     #[inline(always)]
-    fn from_intermediate(intermediate: String) -> Result<Self, Error> {
+    fn from_intermediate(_source: &S, intermediate: String) -> Result<Self, Error> {
         Ok(intermediate)
     }
 }
@@ -54,14 +54,14 @@ impl<I: Identifier + ?Sized> FromIntermediate<I> for String {
 //
 // For example: `let i: Box<LowerSnakeIdent> = i.to_lower_kebab()`
 // -----------------------------------------------------------------------------
-impl<I: Identifier + ?Sized, B: Boundary, D: Delimiter, P: CasedProfile> FromIntermediate<I>
-    for Box<Ident<B, D, P>>
+impl<S: ?Sized, I: Identifier + ?Sized, B: Boundary, D: Delimiter, P: CasedProfile>
+    FromIntermediate<S, I> for Box<Ident<B, D, P>>
 where
     I::Delimiter: SubsetOf<D>,
     I::Profile: SubsetOf<P>,
 {
     #[inline(always)]
-    fn from_intermediate(intermediate: String) -> Result<Self, Error> {
+    fn from_intermediate(_source: &S, intermediate: String) -> Result<Self, Error> {
         Ident::new_boxed(intermediate)
     }
 }

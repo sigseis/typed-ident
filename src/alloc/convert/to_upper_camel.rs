@@ -5,8 +5,8 @@
 // -----------------------------------------------------------------------------
 use crate::fmt::AsUpperCamel;
 use crate::intermediate::FromIntermediate;
-use crate::syntax::Profile;
-use crate::{Error, Identifier, ToTypedIdent};
+use crate::syntax::{Boundary, CasedProfile, Delimiter, Profile};
+use crate::{Error, Ident, Identifier};
 use core::fmt::Write;
 use std_alloc::string::String;
 
@@ -106,7 +106,7 @@ pub trait ToUpperCamel: Identifier {
     #[must_use = "format conversion returns a newly-allocated result, the original identifier is unmodified"]
     fn to_upper_camel<T>(&self) -> Result<T, Error>
     where
-        T: FromIntermediate<UpperCamelIdent<Self::Profile>>;
+        T: FromIntermediate<Self, UpperCamelIdent<Self::Profile>>;
 
     /// Returns a string of the provided input converted to upper camel
     /// decorated form.
@@ -165,7 +165,7 @@ pub trait ToUpperCamel: Identifier {
     #[must_use = "format conversion returns a newly-allocated result, the original identifier is unmodified"]
     fn to_upper_camel_decorated<T>(&self) -> Result<T, Error>
     where
-        T: FromIntermediate<UpperCamelIdent<Self::Profile>>;
+        T: FromIntermediate<Self, UpperCamelIdent<Self::Profile>>;
 
     /// Returns a string of the provided input converted to upper camel
     /// delimited form.
@@ -224,7 +224,7 @@ pub trait ToUpperCamel: Identifier {
     #[must_use = "format conversion returns a newly-allocated result, the original identifier is unmodified"]
     fn to_upper_camel_delimited<T>(&self) -> Result<T, Error>
     where
-        T: FromIntermediate<UpperCamelIdent<Self::Profile>>;
+        T: FromIntermediate<Self, UpperCamelIdent<Self::Profile>>;
 }
 
 // =============================================================================
@@ -232,38 +232,35 @@ pub trait ToUpperCamel: Identifier {
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-impl<I: ToTypedIdent + ?Sized> ToUpperCamel for I {
+impl<B: Boundary, D: Delimiter, P: CasedProfile> ToUpperCamel for Ident<B, D, P> {
     #[inline]
     fn to_upper_camel<T>(&self) -> Result<T, Error>
     where
-        T: FromIntermediate<UpperCamelIdent<Self::Profile>>,
+        T: FromIntermediate<Self, UpperCamelIdent<Self::Profile>>,
     {
-        let ident = self.to_typed_ident();
-        let mut string = String::with_capacity(ident.len());
-        write!(string, "{}", ident.as_upper_camel())
+        let mut string = String::with_capacity(self.len());
+        write!(string, "{}", self.as_upper_camel())
             .expect("failed to format an identifier into a string");
-        T::from_intermediate(string)
+        T::from_intermediate(self, string)
     }
     #[inline]
     fn to_upper_camel_decorated<T>(&self) -> Result<T, Error>
     where
-        T: FromIntermediate<UpperCamelIdent<Self::Profile>>,
+        T: FromIntermediate<Self, UpperCamelIdent<Self::Profile>>,
     {
-        let ident = self.to_typed_ident();
-        let mut string = String::with_capacity(ident.len());
-        write!(string, "{}", ident.as_upper_camel_decorated())
+        let mut string = String::with_capacity(self.len());
+        write!(string, "{}", self.as_upper_camel_decorated())
             .expect("failed to format an identifier into a string");
-        T::from_intermediate(string)
+        T::from_intermediate(self, string)
     }
     #[inline]
     fn to_upper_camel_delimited<T>(&self) -> Result<T, Error>
     where
-        T: FromIntermediate<UpperCamelIdent<Self::Profile>>,
+        T: FromIntermediate<Self, UpperCamelIdent<Self::Profile>>,
     {
-        let ident = self.to_typed_ident();
-        let mut string = String::with_capacity(ident.len());
-        write!(string, "{}", ident.as_upper_camel_delimited())
+        let mut string = String::with_capacity(self.len());
+        write!(string, "{}", self.as_upper_camel_delimited())
             .expect("failed to format an identifier into a string");
-        T::from_intermediate(string)
+        T::from_intermediate(self, string)
     }
 }

@@ -109,7 +109,7 @@ let custom_ident = custom_ident.into_boxed_ident()?;
 # use proc_macro2::Span;
 # use crate::typed_ident::fmt::AsUpperSnake;
 # use crate::typed_ident::convert::ToLowerSnake;
-use typed_ident::{ToProcIdent, ToTypedIdent};
+use typed_ident::{Spanned, ToProcIdent, ToTypedIdent};
 use typed_ident::presets::unicode::*;
 
 // Our initial ident; usually gotten from some token input.
@@ -120,8 +120,8 @@ let original_ident = proc_macro2::Ident::new(
 
 // You can easily convert to a typed-ident types!
 // Either to a default ident configuration or a specific one.
-let default_config: Box<CamelIdent> = original_ident.to_typed_ident().into_owned();
-let specific_config: Box<UpperCamelIdent> = original_ident.try_into()?;
+let default_config: Spanned<CamelIdent> = original_ident.to_typed_ident();
+let specific_config: Spanned<UpperCamelIdent> = original_ident.try_into()?;
 
 // After you have your typed-ident, you can use it like normal.
 let ident = specific_config;
@@ -130,7 +130,7 @@ assert_eq!(
     ["3", "Word", "Ident"],
 );
 assert_eq!(
-    ident.trim_decorative_delims(),
+    ident.trim_decorative_delims().label(),
     "_3WordIdent", // Note: Doesn't trim required _
 );
 assert_eq!(
@@ -139,14 +139,24 @@ assert_eq!(
 );
 println!(
     "snake: {}", // Result: "snake: _3_WORD_IDENT"
-    ident.as_upper_snake(),
+    ident.label().as_upper_snake(),
+);
+
+// The span and rawness follow the `Spanned` identifier.
+assert_eq!(
+    proc_macro2::Ident::new("a", Span::call_site()).to_typed_ident().is_raw(),
+    false,
+);
+assert_eq!(
+    proc_macro2::Ident::new_raw("a", Span::mixed_site()).to_typed_ident().is_raw(),
+    true,
 );
 
 // When you're done, you can either `quote!` it or convert back.
 // (Note: `quote!` requires an additional feature: `quote`)
 let trimmed = ident.trim_decorative_delims();
 let quoted = quote::quote!(#trimmed); // _3WordIdent
-let converted_back = ident.to_proc_ident(Span::call_site());
+let converted_back = ident.to_proc_ident();
 # Ok::<(), typed_ident::Error>(())
 ```
 

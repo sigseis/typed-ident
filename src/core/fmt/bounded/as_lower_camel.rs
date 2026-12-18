@@ -3,9 +3,9 @@
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-use crate::AsTypedIdent;
+use crate::Ident;
 use crate::fmt::bounded::{Canonical, Decorated, Delimited};
-use crate::syntax::boundary::Standard;
+use crate::syntax::{Boundary, CasedProfile, Delimiter};
 
 // =============================================================================
 // TYPEDEFS
@@ -299,28 +299,17 @@ pub trait AsLowerCamel {
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-impl<I: AsTypedIdent + ?Sized> AsLowerCamel for I {
+impl<B: Boundary, D: Delimiter, P: CasedProfile> AsLowerCamel for Ident<B, D, P> {
     #[inline]
     fn as_lower_camel(&self) -> LowerCamel<'_> {
-        LowerCamel(Canonical::new::<I, Standard>(
-            self.as_typed_ident().as_str(),
-            '_',
-        ))
+        LowerCamel(Canonical::new(self, '_'))
     }
     #[inline]
     fn as_lower_camel_decorated(&self) -> LowerCamelDecorated<'_> {
-        LowerCamelDecorated(Decorated::new::<I, Standard>(
-            self.as_typed_ident().as_str(),
-            '_',
-            None,
-        ))
+        LowerCamelDecorated(Decorated::new(self, '_', None))
     }
     #[inline]
     fn as_lower_camel_delimited(&self) -> LowerCamelDelimited<'_> {
-        LowerCamelDelimited(Delimited::new::<I, Standard>(
-            self.as_typed_ident().as_str(),
-            '_',
-            None,
-        ))
+        LowerCamelDelimited(Delimited::new(self, '_', None))
     }
 }

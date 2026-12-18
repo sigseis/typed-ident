@@ -3,7 +3,6 @@
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-mod as_typed_ident;
 pub mod chunk;
 mod error;
 pub mod fmt;
@@ -15,8 +14,6 @@ mod segment;
 pub(crate) mod slice_index;
 #[cfg(feature = "unicode")]
 pub mod str;
-#[cfg(feature = "proc-macro")]
-mod to_proc_ident;
 pub(crate) mod type_erased;
 mod typed_ident;
 
@@ -32,7 +29,6 @@ pub type StrSegment<'a> = Segment<char, &'a str>;
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-pub use as_typed_ident::*;
 #[doc(inline)]
 pub use chunk::Chunk;
 pub use error::*;
@@ -41,6 +37,4 @@ pub use fragment::Fragment;
 pub use ident::*;
 pub use identifier::*;
 pub use segment::*;
-#[cfg(feature = "proc-macro")]
-pub use to_proc_ident::*;
 pub use typed_ident::*;

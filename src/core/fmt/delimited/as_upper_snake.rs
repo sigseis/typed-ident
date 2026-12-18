@@ -3,8 +3,9 @@
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-use crate::AsTypedIdent;
+use crate::Ident;
 use crate::fmt::delimited::{Canonical, Decorated};
+use crate::syntax::{Boundary, CasedProfile, Delimiter};
 
 // =============================================================================
 // TYPEDEFS
@@ -223,13 +224,13 @@ pub trait AsUpperSnake {
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-impl<I: AsTypedIdent + ?Sized> AsUpperSnake for I {
+impl<B: Boundary, D: Delimiter, P: CasedProfile> AsUpperSnake for Ident<B, D, P> {
     #[inline]
     fn as_upper_snake(&self) -> UpperSnake<'_> {
-        UpperSnake(Canonical::new::<I>(self.as_typed_ident().as_str(), '_'))
+        UpperSnake(Canonical::new(self, '_'))
     }
     #[inline]
     fn as_upper_snake_decorated(&self) -> UpperSnakeDecorated<'_> {
-        UpperSnakeDecorated(Decorated::new::<I>(self.as_typed_ident().as_str(), '_'))
+        UpperSnakeDecorated(Decorated::new(self, '_'))
     }
 }

@@ -540,6 +540,14 @@ impl<B, D, P> crate::type_erased::TypeErased for Box<Ident<B, D, P>> {
 }
 
 // -----------------------------------------------------------------------------
+impl<B, D, P> From<&Ident<B, D, P>> for Box<Ident<B, D, P>> {
+    #[inline(always)]
+    fn from(value: &Ident<B, D, P>) -> Self {
+        value.to_boxed_ident()
+    }
+}
+
+// -----------------------------------------------------------------------------
 impl<B, D, P> std_alloc::borrow::ToOwned for Ident<B, D, P> {
     type Owned = Box<Ident<B, D, P>>;
     #[inline]
