@@ -3,7 +3,6 @@ Syntax definitions for identifier chunk delimiters.
 The provided implementations are:
 
 - [`AsciiFlatLine`]: Any "flat-line" looking ASCII symbol (`_` or `-`).
-- [`AsciiPunctuation`]: Any ASCII punctuation (whitespace and non-visual characters excluded).
 - [`HyphenMinus`]: Explicitly the ASCII hyphen-minus symbol (`-`).
 - [`LowLine`]: Explicitly the ASCII low line symbol (`_`).
 - [`NotDelimited`]: No delimiter is allowed (it's all one big chunk).

@@ -78,11 +78,11 @@ use core::marker::PhantomData;
 /// // An ASCII fragment using the uppercase ASCII profile.
 /// type CustomFragment = Fragment<
 ///     boundary::Standard,
-///     delimiter::AsciiPunctuation,
+///     delimiter::LowLine,
 ///     profile::Upper<profile::Ascii>,
 /// >;
 ///
-/// let ident = CustomFragment::new("UPPER#@IDENT")?;
+/// let ident = CustomFragment::new("UPPER_IDENT")?;
 /// # Ok::<(), typed_ident::Error>(())
 /// ```
 ///

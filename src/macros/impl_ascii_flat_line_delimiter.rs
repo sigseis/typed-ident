@@ -97,19 +97,6 @@ macro_rules! impl_ascii_flat_line_delimiter {
         }
 
         // ---------------------------------------------------------------------
-        impl core::convert::TryFrom<AsciiPunctuation> for $name {
-            type Error = TryFromCharError;
-
-            #[inline]
-            fn try_from(orig: AsciiPunctuation) -> Result<Self, Self::Error> {
-                match orig {
-                    AsciiPunctuation::$name => Ok(Self),
-                    _ => Err(TryFromCharError(())),
-                }
-            }
-        }
-
-        // ---------------------------------------------------------------------
         impl core::convert::TryFrom<char> for $name {
             type Error = TryFromCharError;
 
@@ -146,11 +133,6 @@ macro_rules! impl_ascii_flat_line_delimiter {
         /// Proof: It's always safe to implement this against yourself.
         // ---------------------------------------------------------------------
         impl crate::syntax::SubsetOf<$name> for $name {}
-
-        // ---------------------------------------------------------------------
-        /// Proof: AsciiPunctuation very obviously contains a flat-line symbol ('_' or '-').
-        // ---------------------------------------------------------------------
-        impl crate::syntax::SubsetOf<AsciiPunctuation> for $name {}
 
         // ---------------------------------------------------------------------
         /// Proof: AsciiFlatLine very obviously contains a flat-line symbol ('_' or '-').

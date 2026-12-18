@@ -72,7 +72,7 @@ use crate::{Error, ErrorKind, Fragment, Ident};
 /// // An ASCII chunk using the uppercase ASCII profile.
 /// type CustomChunk = Chunk<
 ///     boundary::Standard,
-///     delimiter::AsciiPunctuation,
+///     delimiter::LowLine,
 ///     profile::Upper<profile::Ascii>,
 /// >;
 ///

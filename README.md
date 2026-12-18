@@ -7,7 +7,7 @@
 
 # typed-ident
 
-**A Rust crate for type-safe identifier validation, inspection, mutation, and format conversion.**
+**A Rust crate for type-safe identifier validation, inspection, mutation, and case conversion.**
 
 Configurable to satisfy Unicode standards for identifier formats and boundaries ([#31](https://www.unicode.org/reports/tr31/), [#55](https://www.unicode.org/reports/tr55/#Identifier-Chunks)).
 

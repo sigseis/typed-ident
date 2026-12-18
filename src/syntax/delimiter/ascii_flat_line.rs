@@ -13,9 +13,7 @@ mod tests;
 
 // -----------------------------------------------------------------------------
 use crate::syntax::SubsetOf;
-use crate::syntax::delimiter::{
-    AppendClosed, AsciiPunctuation, Delimiter, HyphenMinus, LowLine, TryFromCharError,
-};
+use crate::syntax::delimiter::{AppendClosed, Delimiter, HyphenMinus, LowLine, TryFromCharError};
 
 // =============================================================================
 // TYPES
@@ -125,11 +123,6 @@ impl Delimiter for AsciiFlatLine {
 /// Proof: It's always safe to implement this against yourself.
 // -----------------------------------------------------------------------------
 impl SubsetOf<AsciiFlatLine> for AsciiFlatLine {}
-
-// -----------------------------------------------------------------------------
-/// Proof: AsciiPunctuation very obviously contains AsciiFlatLine ('_', '-').
-// -----------------------------------------------------------------------------
-impl SubsetOf<AsciiPunctuation> for AsciiFlatLine {}
 
 // =============================================================================
 // TRAIT IMPLS
