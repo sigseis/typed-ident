@@ -7,13 +7,13 @@
 
 # typed-ident
 
-**A Rust crate for type-safe identifier validation, inspection, and mutation.**
+**A Rust crate for type-safe identifier validation, inspection, mutation, and format conversion.**
 
 Configurable to satisfy Unicode standards for identifier formats and boundaries ([#31](https://www.unicode.org/reports/tr31/), [#55](https://www.unicode.org/reports/tr55/#Identifier-Chunks)).
 
 <div class="warning">
 
-**Alpha Software:** This crate is currently in alpha. Until the crate enters beta, the crate has no stability promise and may contain breaking changes with every update.
+**Alpha Software:** This crate is currently in alpha. Until the crate enters beta, it has no stability promise and may contain breaking changes with every update.
 
 </div>
 
@@ -54,10 +54,10 @@ If the provided presets do not match your requirements, you can
 
 ## Examples
 
-This crate aims to implement anything you could need relating to programming identifiers.
+Click the following collapsed sections to explore some simple examples.
 
 <details>
-<summary><strong>Click to see how to modify or build an <code>Ident</code>.</strong> <em>(requires feature: <code>alloc</code>)</em></summary>
+<summary><strong>How to modify or build an <code>Ident</code>.</strong> <em>(requires: <code>alloc</code>)</em></summary>
 <hr>
 
 Modification ensures the identifier still satisfies the invariants of the format and casing.
@@ -103,13 +103,13 @@ let custom_ident = custom_ident.into_boxed_ident()?;
 </details>
 
 <details>
-<summary><strong>Click to see how to interop with <code>proc-macro2</code>.</strong> <em>(requires feature: <code>proc-macro</code>)</em></summary>
+<summary><strong>How to interop with <code>proc-macro2</code>.</strong> <em>(requires: <code>proc-macro</code>)</em></summary>
 <hr>
 
 `proc-macro2` identifiers cannot easily be inspected or manipulated. So you can convert to a `typed-ident` identifier for complex logic.
 
 ```rust
-use typed_ident::{ToProcIdent, ToTypedIdent};
+use typed_ident::{Spanned, ToProcIdent, ToTypedIdent};
 use typed_ident::presets::unicode::*;
 
 // Our initial ident; usually gotten from some token input.
@@ -120,8 +120,8 @@ let original_ident = proc_macro2::Ident::new(
 
 // You can easily convert to a typed-ident types!
 // Either to a default ident configuration or a specific one.
-let default_config: Box<CamelIdent> = original_ident.to_typed_ident().into_owned();
-let specific_config: Box<UpperCamelIdent> = original_ident.try_into()?;
+let default_config: Spanned<CamelIdent> = original_ident.to_typed_ident();
+let specific_config: Spanned<UpperCamelIdent> = original_ident.try_into()?;
 
 // After you have your typed-ident, you can use it like normal.
 let ident = specific_config;
@@ -130,7 +130,7 @@ assert_eq!(
     ["3", "Word", "Ident"],
 );
 assert_eq!(
-    ident.trim_decorative_delims(),
+    ident.trim_decorative_delims().label(),
     "_3WordIdent", // Note: Doesn't trim required _
 );
 assert_eq!(
@@ -139,14 +139,24 @@ assert_eq!(
 );
 println!(
     "snake: {}", // Result: "snake: _3_WORD_IDENT"
-    ident.as_upper_snake(),
+    ident.label().as_upper_snake(),
+);
+
+// The span and rawness follow the `Spanned` identifier.
+assert_eq!(
+    proc_macro2::Ident::new("a", Span::call_site()).to_typed_ident().is_raw(),
+    false,
+);
+assert_eq!(
+    proc_macro2::Ident::new_raw("a", Span::mixed_site()).to_typed_ident().is_raw(),
+    true,
 );
 
 // When you're done, you can either `quote!` it or convert back.
 // (Note: `quote!` requires an additional feature: `quote`)
 let trimmed = ident.trim_decorative_delims();
 let quoted = quote::quote!(#trimmed); // _3WordIdent
-let converted_back = ident.to_proc_ident(Span::call_site());
+let converted_back = ident.to_proc_ident();
 ```
 
 If you only need format conversion, you can use the conversion traits directly.
@@ -170,10 +180,10 @@ assert_eq!(converted_ident.to_string(), "__3_word_ident__");
 </details>
 
 <details>
-<summary><strong>Click to see how <code>Ident</code>s can be serialized/deserialized.</strong> <em>(requires feature: <code>serde</code>)</em></summary>
+<summary><strong>How <code>Ident</code>s can be serialized/deserialized.</strong> <em>(requires: <code>serde</code>)</em></summary>
 <hr>
 
-We support both borrowed (`&Ident`), owned (`Box<Ident>`), and mixed (`Cow<'_, Ident>`).
+We support borrowed (`&Ident`), owned (`Box<Ident>`), and mixed-ownership (`Cow<'_, Ident>`) serialization and deserialization.
 
 ```rust
 use serde::{Deserialize, Serialize};
@@ -201,7 +211,7 @@ assert_eq!(example, deserialized);
 </details>
 
 <details>
-<summary><strong>Click to see how to use <code>Ident</code> functionality <em>without</em> strong types.</strong> <em>(requires feature: <code>unicode</code>)</em></summary>
+<summary><strong>How to use <code>Ident</code> functionality on a <code>&str</code>.</strong> <em>(requires: <code>unicode</code>)</em></summary>
 <hr>
 
 The "typed" part of `typed-ident` is where identifier format and casing validation lives.

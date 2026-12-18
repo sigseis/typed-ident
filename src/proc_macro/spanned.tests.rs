@@ -13,6 +13,20 @@ use std_alloc::vec::Vec;
 // =============================================================================
 
 // -----------------------------------------------------------------------------
+const RESERVED_IDENTIFIERS: &[&str] = &[
+    "abstract", "become", "box", "do", "final", "gen", "macro", "override", "priv", "try",
+    "typeof", "unsized", "virtual", "yield",
+];
+
+// -----------------------------------------------------------------------------
+const STRICT_IDENTIFIERS: &[&str] = &[
+    "Self", "_", "as", "async", "await", "break", "const", "continue", "crate", "dyn", "else",
+    "enum", "extern", "false", "fn", "for", "if", "impl", "in", "let", "loop", "match", "mod",
+    "move", "mut", "pub", "ref", "return", "self", "static", "struct", "super", "trait", "true",
+    "type", "unsafe", "use", "where", "while",
+];
+
+// -----------------------------------------------------------------------------
 const RESERVED_RAW_IDENTIFIERS: &[&str] = &["Self", "_", "crate", "self", "super"];
 
 // -----------------------------------------------------------------------------
@@ -35,15 +49,15 @@ macro_rules! test_reserved_raw_panic {
             #[cfg(feature = "quote")]
             #[should_panic]
             fn quoted_typed_ident_panics() {
-                let ident = ascii::CamelIdent::new_unchecked($test_value);
+                let ident = ascii::CamelIdent::new_spanned_raw($test_value, Span::call_site()).unwrap();
                 let _ = quote::quote!(#ident);
             }
 
             #[test]
             #[should_panic]
             fn to_proc_ident_panics() {
-                let ident = ascii::CamelIdent::new_unchecked($test_value);
-                let _ = ident.to_proc_ident(Span::call_site());
+                let ident = ascii::CamelIdent::new_spanned_raw($test_value, Span::call_site()).unwrap();
+                let _ = ident.to_proc_ident();
             }
         }
     };
@@ -52,11 +66,16 @@ macro_rules! test_reserved_raw_panic {
 // -----------------------------------------------------------------------------
 #[track_caller]
 #[cfg(feature = "quote")]
-fn quoted_typed_ident<I: TypedIdent + quote::ToTokens + ?Sized>(test_value: &str) {
+fn quoted_typed_ident<I: TypedIdent + ?Sized>(test_value: &str)
+where
+    I::Delimiter: crate::syntax::SubsetOf<crate::syntax::delimiter::LowLine>,
+    I::Profile:
+        crate::syntax::SubsetOf<crate::syntax::profile::Mixed<crate::syntax::profile::Unicode>>,
+{
     if RESERVED_RAW_IDENTIFIERS.contains(&test_value) {
         return;
     }
-    let Ok(typed_ident) = I::new(test_value) else {
+    let Ok(typed_ident) = I::new_spanned(test_value, Span::call_site()) else {
         return;
     };
     let expected = proc_macro2::Ident::new(test_value, Span::call_site());
@@ -72,11 +91,16 @@ fn quoted_typed_ident<I: TypedIdent + quote::ToTokens + ?Sized>(test_value: &str
 // -----------------------------------------------------------------------------
 #[track_caller]
 #[cfg(feature = "quote")]
-fn quoted_typed_ident_raw<I: TypedIdent + quote::ToTokens + ?Sized>(test_value: &str) {
+fn quoted_typed_ident_raw<I: TypedIdent + ?Sized>(test_value: &str)
+where
+    I::Delimiter: crate::syntax::SubsetOf<crate::syntax::delimiter::LowLine>,
+    I::Profile:
+        crate::syntax::SubsetOf<crate::syntax::profile::Mixed<crate::syntax::profile::Unicode>>,
+{
     if RESERVED_RAW_IDENTIFIERS.contains(&test_value) {
         return;
     }
-    let Ok(typed_ident) = I::new(test_value) else {
+    let Ok(typed_ident) = I::new_spanned_raw(test_value, Span::call_site()) else {
         return;
     };
     let expected = proc_macro2::Ident::new_raw(test_value, Span::call_site());
@@ -91,24 +115,26 @@ fn quoted_typed_ident_raw<I: TypedIdent + quote::ToTokens + ?Sized>(test_value: 
 
 // -----------------------------------------------------------------------------
 #[track_caller]
-fn to_proc_ident<I: TypedIdent + ToProcIdent + ?Sized>(test_value: &str)
+fn to_proc_ident<I: TypedIdent + ?Sized>(test_value: &str)
 where
-    for<'a> &'a I: Into<proc_macro2::Ident> + Into<TokenTree>,
+    I::Delimiter: crate::syntax::SubsetOf<crate::syntax::delimiter::LowLine>,
+    I::Profile:
+        crate::syntax::SubsetOf<crate::syntax::profile::Mixed<crate::syntax::profile::Unicode>>,
 {
     if RESERVED_RAW_IDENTIFIERS.contains(&test_value) {
         return;
     }
-    let Ok(typed_ident) = I::new(test_value) else {
+    let Ok(typed_ident) = I::new_spanned(test_value, Span::call_site()) else {
         return;
     };
     let expected = proc_macro2::Ident::new(test_value, Span::call_site());
 
     // Explicit conversion back to proc_macro2.
-    let proc_ident = typed_ident.to_proc_ident(Span::call_site());
+    let proc_ident = typed_ident.to_proc_ident();
     assert_eq!(proc_ident, expected);
 
     // Automatic conversion back to proc_macro2 (Ident).
-    let auto_ident: proc_macro2::Ident = typed_ident.into();
+    let auto_ident: proc_macro2::Ident = (&typed_ident).into();
     assert_eq!(auto_ident, expected);
 
     // Automatic conversion back to proc_macro2 (TokenTree).
@@ -121,24 +147,26 @@ where
 
 // -----------------------------------------------------------------------------
 #[track_caller]
-fn to_proc_ident_raw<I: TypedIdent + ToProcIdent + ?Sized>(test_value: &str)
+fn to_proc_ident_raw<I: TypedIdent + ?Sized>(test_value: &str)
 where
-    for<'a> &'a I: Into<proc_macro2::Ident> + Into<TokenTree>,
+    I::Delimiter: crate::syntax::SubsetOf<crate::syntax::delimiter::LowLine>,
+    I::Profile:
+        crate::syntax::SubsetOf<crate::syntax::profile::Mixed<crate::syntax::profile::Unicode>>,
 {
     if RESERVED_RAW_IDENTIFIERS.contains(&test_value) {
         return;
     }
-    let Ok(typed_ident) = I::new(test_value) else {
+    let Ok(typed_ident) = I::new_spanned_raw(test_value, Span::call_site()) else {
         return;
     };
     let expected = proc_macro2::Ident::new_raw(test_value, Span::call_site());
 
     // Explicit conversion back to proc_macro2.
-    let proc_ident = typed_ident.to_proc_ident(Span::call_site());
+    let proc_ident = typed_ident.to_proc_ident();
     assert_eq!(proc_ident, expected);
 
     // Automatic conversion back to proc_macro2 (Ident).
-    let auto_ident: proc_macro2::Ident = typed_ident.into();
+    let auto_ident: proc_macro2::Ident = (&typed_ident).into();
     assert_eq!(auto_ident, expected);
 
     // Automatic conversion back to proc_macro2 (TokenTree).
@@ -406,8 +434,8 @@ fn to_proc_ident_strict() {
 fn to_typed_ident_non_keyword() {
     for test_value in TEST_NON_KEYWORD_IDENTIFIERS {
         let proc_ident = proc_macro2::Ident::new(test_value, Span::call_site());
-        let typed_ident = proc_ident.to_typed_ident().into_owned();
-        assert_eq!(typed_ident, *test_value);
+        let typed_ident = proc_ident.to_typed_ident();
+        assert_eq!(typed_ident.as_str(), *test_value);
 
         // Round-Trip
         let round_trip: proc_macro2::Ident = typed_ident.into();
@@ -423,8 +451,8 @@ fn to_typed_ident_reserved() {
             continue;
         }
         let proc_ident = proc_macro2::Ident::new_raw(test_value, Span::call_site());
-        let typed_ident = proc_ident.to_typed_ident().into_owned();
-        assert_eq!(typed_ident, *test_value);
+        let typed_ident = proc_ident.to_typed_ident();
+        assert_eq!(typed_ident.as_str(), *test_value);
 
         // Round-Trip
         let round_trip: proc_macro2::Ident = typed_ident.into();
@@ -440,8 +468,8 @@ fn to_typed_ident_strict() {
             continue;
         }
         let proc_ident = proc_macro2::Ident::new_raw(test_value, Span::call_site());
-        let typed_ident = proc_ident.to_typed_ident().into_owned();
-        assert_eq!(typed_ident, *test_value);
+        let typed_ident = proc_ident.to_typed_ident();
+        assert_eq!(typed_ident.as_str(), *test_value);
 
         // Round-Trip
         let round_trip: proc_macro2::Ident = typed_ident.into();

@@ -3,8 +3,9 @@
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-use crate::AsTypedIdent;
+use crate::Ident;
 use crate::fmt::delimited::{Canonical, Decorated};
+use crate::syntax::{Boundary, CasedProfile, Delimiter};
 
 // =============================================================================
 // TYPEDEFS
@@ -223,13 +224,13 @@ pub trait AsUpperKebab {
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-impl<I: AsTypedIdent + ?Sized> AsUpperKebab for I {
+impl<B: Boundary, D: Delimiter, P: CasedProfile> AsUpperKebab for Ident<B, D, P> {
     #[inline]
     fn as_upper_kebab(&self) -> UpperKebab<'_> {
-        UpperKebab(Canonical::new::<I>(self.as_typed_ident().as_str(), '-'))
+        UpperKebab(Canonical::new(self, '-'))
     }
     #[inline]
     fn as_upper_kebab_decorated(&self) -> UpperKebabDecorated<'_> {
-        UpperKebabDecorated(Decorated::new::<I>(self.as_typed_ident().as_str(), '-'))
+        UpperKebabDecorated(Decorated::new(self, '-'))
     }
 }

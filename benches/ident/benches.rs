@@ -228,25 +228,11 @@ pub fn bench<I>(
         },
         /*typed_segments=*/
         |s| {
-            let _: Vec<_> = black_box(
-                I::new(s)
-                    .unwrap()
-                    .as_typed_ident()
-                    .segments()
-                    .type_erased()
-                    .collect(),
-            );
+            let _: Vec<_> = black_box(I::new(s).unwrap().segments().type_erased().collect());
         },
         /*typed_words=*/
         |s| {
-            let _: Vec<_> = black_box(
-                I::new(s)
-                    .unwrap()
-                    .as_typed_ident()
-                    .words()
-                    .type_erased()
-                    .collect(),
-            );
+            let _: Vec<_> = black_box(I::new(s).unwrap().words().type_erased().collect());
         },
     );
 

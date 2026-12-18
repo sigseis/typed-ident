@@ -5,8 +5,8 @@
 // -----------------------------------------------------------------------------
 use crate::fmt::AsLowerKebab;
 use crate::intermediate::FromIntermediate;
-use crate::syntax::Profile;
-use crate::{Error, Identifier, ToTypedIdent};
+use crate::syntax::{Boundary, CasedProfile, Delimiter, Profile};
+use crate::{Error, Ident, Identifier};
 use core::fmt::Write;
 use std_alloc::string::String;
 
@@ -110,7 +110,7 @@ pub trait ToLowerKebab: Identifier {
     #[must_use = "format conversion returns a newly-allocated result, the original identifier is unmodified"]
     fn to_lower_kebab<T>(&self) -> Result<T, Error>
     where
-        T: FromIntermediate<LowerKebabIdent<Self::Profile>>;
+        T: FromIntermediate<Self, LowerKebabIdent<Self::Profile>>;
 
     /// Returns a string of the provided input converted to lower kebab
     /// decorated form.
@@ -169,7 +169,7 @@ pub trait ToLowerKebab: Identifier {
     #[must_use = "format conversion returns a newly-allocated result, the original identifier is unmodified"]
     fn to_lower_kebab_decorated<T>(&self) -> Result<T, Error>
     where
-        T: FromIntermediate<LowerKebabIdent<Self::Profile>>;
+        T: FromIntermediate<Self, LowerKebabIdent<Self::Profile>>;
 }
 
 // =============================================================================
@@ -177,27 +177,25 @@ pub trait ToLowerKebab: Identifier {
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-impl<I: ToTypedIdent + ?Sized> ToLowerKebab for I {
+impl<B: Boundary, D: Delimiter, P: CasedProfile> ToLowerKebab for Ident<B, D, P> {
     #[inline]
     fn to_lower_kebab<T>(&self) -> Result<T, Error>
     where
-        T: FromIntermediate<LowerKebabIdent<Self::Profile>>,
+        T: FromIntermediate<Self, LowerKebabIdent<Self::Profile>>,
     {
-        let ident = self.to_typed_ident();
-        let mut string = String::with_capacity(ident.len());
-        write!(string, "{}", ident.as_lower_kebab())
+        let mut string = String::with_capacity(self.len());
+        write!(string, "{}", self.as_lower_kebab())
             .expect("failed to format an identifier into a string");
-        T::from_intermediate(string)
+        T::from_intermediate(self, string)
     }
     #[inline]
     fn to_lower_kebab_decorated<T>(&self) -> Result<T, Error>
     where
-        T: FromIntermediate<LowerKebabIdent<Self::Profile>>,
+        T: FromIntermediate<Self, LowerKebabIdent<Self::Profile>>,
     {
-        let ident = self.to_typed_ident();
-        let mut string = String::with_capacity(ident.len());
-        write!(string, "{}", ident.as_lower_kebab_decorated())
+        let mut string = String::with_capacity(self.len());
+        write!(string, "{}", self.as_lower_kebab_decorated())
             .expect("failed to format an identifier into a string");
-        T::from_intermediate(string)
+        T::from_intermediate(self, string)
     }
 }

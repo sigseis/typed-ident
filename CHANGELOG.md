@@ -10,6 +10,18 @@ release during this time, including patch releases.
 
 ## [Unreleased]
 
+### Added
+
+- Added a `Spanned` type to hold `Span` and rawness information for proc-macro idents.
+
+### Breaking Changes
+
+- Trait impl generic on `As*` and `To*` traits changed completely.
+- Changed types on construction functions for `TypedIdent` (back to qualified types).
+- Changed `ToTypedIdent` trait to be specific to proc-macro idents (it now returns a `Spanned<Ident>`).
+- Removed the `AsTypedIdent` trait (no longer needed).
+- Removed some functions from the `ToProcIdent` trait (no longer needed).
+
 ## [0.0.5] - 2026-12-17
 
 ### Added

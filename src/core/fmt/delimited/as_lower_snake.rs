@@ -3,8 +3,9 @@
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-use crate::AsTypedIdent;
+use crate::Ident;
 use crate::fmt::delimited::{Canonical, Decorated};
+use crate::syntax::{Boundary, CasedProfile, Delimiter};
 
 // =============================================================================
 // TYPEDEFS
@@ -223,13 +224,13 @@ pub trait AsLowerSnake {
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-impl<I: AsTypedIdent + ?Sized> AsLowerSnake for I {
+impl<B: Boundary, D: Delimiter, P: CasedProfile> AsLowerSnake for Ident<B, D, P> {
     #[inline]
     fn as_lower_snake(&self) -> LowerSnake<'_> {
-        LowerSnake(Canonical::new::<I>(self.as_typed_ident().as_str(), '_'))
+        LowerSnake(Canonical::new(self, '_'))
     }
     #[inline]
     fn as_lower_snake_decorated(&self) -> LowerSnakeDecorated<'_> {
-        LowerSnakeDecorated(Decorated::new::<I>(self.as_typed_ident().as_str(), '_'))
+        LowerSnakeDecorated(Decorated::new(self, '_'))
     }
 }

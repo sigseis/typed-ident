@@ -5,8 +5,8 @@
 // -----------------------------------------------------------------------------
 use crate::fmt::AsUpperSnake;
 use crate::intermediate::FromIntermediate;
-use crate::syntax::Profile;
-use crate::{Error, Identifier, ToTypedIdent};
+use crate::syntax::{Boundary, CasedProfile, Delimiter, Profile};
+use crate::{Error, Ident, Identifier};
 use core::fmt::Write;
 use std_alloc::string::String;
 
@@ -110,7 +110,7 @@ pub trait ToUpperSnake: Identifier {
     #[must_use = "format conversion returns a newly-allocated result, the original identifier is unmodified"]
     fn to_upper_snake<T>(&self) -> Result<T, Error>
     where
-        T: FromIntermediate<UpperSnakeIdent<Self::Profile>>;
+        T: FromIntermediate<Self, UpperSnakeIdent<Self::Profile>>;
 
     /// Returns a string of the provided input converted to upper snake
     /// decorated form.
@@ -171,7 +171,7 @@ pub trait ToUpperSnake: Identifier {
     #[must_use = "format conversion returns a newly-allocated result, the original identifier is unmodified"]
     fn to_upper_snake_decorated<T>(&self) -> Result<T, Error>
     where
-        T: FromIntermediate<UpperSnakeIdent<Self::Profile>>;
+        T: FromIntermediate<Self, UpperSnakeIdent<Self::Profile>>;
 }
 
 // =============================================================================
@@ -179,27 +179,25 @@ pub trait ToUpperSnake: Identifier {
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-impl<I: ToTypedIdent + ?Sized> ToUpperSnake for I {
+impl<B: Boundary, D: Delimiter, P: CasedProfile> ToUpperSnake for Ident<B, D, P> {
     #[inline]
     fn to_upper_snake<T>(&self) -> Result<T, Error>
     where
-        T: FromIntermediate<UpperSnakeIdent<Self::Profile>>,
+        T: FromIntermediate<Self, UpperSnakeIdent<Self::Profile>>,
     {
-        let ident = self.to_typed_ident();
-        let mut string = String::with_capacity(ident.len());
-        write!(string, "{}", ident.as_upper_snake())
+        let mut string = String::with_capacity(self.len());
+        write!(string, "{}", self.as_upper_snake())
             .expect("failed to format an identifier into a string");
-        T::from_intermediate(string)
+        T::from_intermediate(self, string)
     }
     #[inline]
     fn to_upper_snake_decorated<T>(&self) -> Result<T, Error>
     where
-        T: FromIntermediate<UpperSnakeIdent<Self::Profile>>,
+        T: FromIntermediate<Self, UpperSnakeIdent<Self::Profile>>,
     {
-        let ident = self.to_typed_ident();
-        let mut string = String::with_capacity(ident.len());
-        write!(string, "{}", ident.as_upper_snake_decorated())
+        let mut string = String::with_capacity(self.len());
+        write!(string, "{}", self.as_upper_snake_decorated())
             .expect("failed to format an identifier into a string");
-        T::from_intermediate(string)
+        T::from_intermediate(self, string)
     }
 }

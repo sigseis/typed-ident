@@ -4,7 +4,9 @@
 
 // -----------------------------------------------------------------------------
 use crate::syntax::{Boundary, CasedProfile, Delimiter};
-use crate::{AsTypedIdent, Error, Ident};
+use crate::{Error, Fragment, Ident, Identifier};
+use core::fmt::{Debug, Display};
+use core::ops::Deref;
 
 // =============================================================================
 // TRAITS
@@ -14,7 +16,22 @@ use crate::{AsTypedIdent, Error, Ident};
 mod sealed {
     use super::*;
 
+    #[cfg(feature = "alloc")]
+    pub trait Sealed:
+        crate::convert::ToLowerCamel
+        + crate::convert::ToLowerHybrid
+        + crate::convert::ToLowerKebab
+        + crate::convert::ToLowerSnake
+        + crate::convert::ToUpperCamel
+        + crate::convert::ToUpperHybrid
+        + crate::convert::ToUpperKebab
+        + crate::convert::ToUpperSnake
+    {
+    }
+
+    #[cfg(not(feature = "alloc"))]
     pub trait Sealed {}
+
     impl<B: Boundary, D: Delimiter, P: CasedProfile> Sealed for Ident<B, D, P> {}
 }
 
@@ -27,21 +44,6 @@ mod sealed {
 /// You can either use this to cast and work with an [`Ident`] type directly, or
 /// you can use it to construct a new `Ident` type.
 ///
-/// # `TypedIdent` vs `AsTypedIdent` and `ToTypedIdent`
-///
-/// It says something slightly different to have a trait bounds over
-/// `TypedIdent` instead of over `AsTypedIdent` or `ToTypedIdent`.
-///
-/// `TypedIdent` says that the type must literally be an [`Ident`].
-///
-/// [`AsTypedIdent`] and [`ToTypedIdent`] say that the type can be any type, but
-/// that type must be able to either cast (`AsTypedIdent`) or convert
-/// (`ToTypedIdent`) into an `Ident`.
-///
-/// Be sure to use the right trait depending on what you actually want.
-///
-/// [`ToTypedIdent`]: crate::ToTypedIdent
-///
 /// # Examples
 ///
 /// Basic Usage (Construction):
@@ -51,7 +53,7 @@ mod sealed {
 /// # use typed_ident::presets::unicode::*;
 /// fn print_segments<I: TypedIdent + ?Sized>(ident: &str) -> Result<(), Error> {
 ///     let ident = I::new(ident)?;
-///     let ident = ident.as_typed_ident();
+///     let ident = ident.as_ident();
 ///     println!("segments:");
 ///     for s in ident.segments() {
 ///         println!("- {s:?}");
@@ -70,7 +72,7 @@ mod sealed {
 /// # use typed_ident::{Error, TypedIdent};
 /// # use typed_ident::presets::unicode::*;
 /// fn print_segments<I: TypedIdent + ?Sized>(ident: &I) -> Result<(), Error> {
-///     let ident = ident.as_typed_ident();
+///     let ident = ident.as_ident();
 ///     println!("segments:");
 ///     for s in ident.segments() {
 ///         println!("- {s:?}");
@@ -83,21 +85,81 @@ mod sealed {
 /// # Ok::<(), typed_ident::Error>(())
 /// ```
 #[allow(clippy::type_complexity)]
-pub trait TypedIdent: AsTypedIdent + sealed::Sealed {
+pub trait TypedIdent:
+    AsRef<Ident<Self::Boundary, Self::Delimiter, Self::Profile>>
+    + crate::fmt::AsLowerCamel
+    + crate::fmt::AsLowerHybrid
+    + crate::fmt::AsLowerKebab
+    + crate::fmt::AsLowerSnake
+    + crate::fmt::AsUpperCamel
+    + crate::fmt::AsUpperHybrid
+    + crate::fmt::AsUpperKebab
+    + crate::fmt::AsUpperSnake
+    + Debug
+    + Deref<Target = Fragment<Self::Boundary, Self::Delimiter, Self::Profile>>
+    + Display
+    + Identifier
+    + sealed::Sealed
+{
+    /// Cast a reference to self to a strongly-typed form.
+    ///
+    /// This is how you can access member functions on a generic identifier.
+    #[must_use]
+    #[inline(always)]
+    fn as_ident(&self) -> &Ident<Self::Boundary, Self::Delimiter, Self::Profile> {
+        self.as_ref()
+    }
+
     /// Converts a string slice to an identifier.
     ///
     /// See the [`Ident::new`] documentation for details.
-    fn new<S>(s: &S) -> Result<&Self, Error>
+    fn new<S>(s: &S) -> Result<&Ident<Self::Boundary, Self::Delimiter, Self::Profile>, Error>
     where
-        S: AsRef<str> + ?Sized;
+        S: AsRef<str> + ?Sized,
+    {
+        Ident::new(s)
+    }
 
     /// Converts an allocated string to a boxed identifier.
     ///
     /// See the [`Ident::new_boxed`] documentation for details.
     #[cfg(feature = "alloc")]
-    fn new_boxed<S>(s: S) -> Result<std_alloc::boxed::Box<Self>, Error>
+    fn new_boxed<S>(
+        s: S,
+    ) -> Result<std_alloc::boxed::Box<Ident<Self::Boundary, Self::Delimiter, Self::Profile>>, Error>
     where
-        S: Into<std_alloc::string::String>;
+        S: Into<std_alloc::string::String>,
+    {
+        Ident::new_boxed(s)
+    }
+
+    /// Converts an allocated string to a spanned identifier.
+    ///
+    /// See the [`Ident::new_spanned`] documentation for details.
+    #[cfg(feature = "proc-macro")]
+    fn new_spanned<S>(
+        s: S,
+        span: proc_macro2::Span,
+    ) -> Result<crate::Spanned<Ident<Self::Boundary, Self::Delimiter, Self::Profile>>, Error>
+    where
+        S: Into<std_alloc::string::String>,
+    {
+        Ident::new_spanned(s, span)
+    }
+
+    /// Converts an allocated string to a spanned raw identifier.
+    ///
+    /// See the [`Ident::new_spanned_raw`] documentation for details.
+    #[cfg(feature = "proc-macro")]
+    fn new_spanned_raw<S>(
+        s: S,
+        span: proc_macro2::Span,
+    ) -> Result<crate::Spanned<Ident<Self::Boundary, Self::Delimiter, Self::Profile>>, Error>
+    where
+        S: Into<std_alloc::string::String>,
+    {
+        Ident::new_spanned_raw(s, span)
+    }
 
     /// Constructs a new ident buffer for this type.
     ///
@@ -116,21 +178,4 @@ pub trait TypedIdent: AsTypedIdent + sealed::Sealed {
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-impl<B: Boundary, D: Delimiter, P: CasedProfile> TypedIdent for Ident<B, D, P> {
-    #[inline]
-    fn new<S>(s: &S) -> Result<&Self, Error>
-    where
-        S: AsRef<str> + ?Sized,
-    {
-        Ident::new(s)
-    }
-
-    #[cfg(feature = "alloc")]
-    #[inline]
-    fn new_boxed<S>(s: S) -> Result<std_alloc::boxed::Box<Self>, Error>
-    where
-        S: Into<std_alloc::string::String>,
-    {
-        Ident::new_boxed(s)
-    }
-}
+impl<B: Boundary, D: Delimiter, P: CasedProfile> TypedIdent for Ident<B, D, P> {}

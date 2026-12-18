@@ -48,7 +48,7 @@ fn test_ident_pass<I: TypedIdent + TypeLabel + ?Sized>(
             return TestResult::Fail;
         }
     };
-    let ident = ident.as_typed_ident();
+    let ident = ident.as_ident();
 
     // Test segmentation
     {

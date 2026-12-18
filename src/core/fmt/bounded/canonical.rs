@@ -3,10 +3,11 @@
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-use crate::Identifier;
+use crate::Ident;
 use crate::fmt::bounded::Writer;
 use crate::fragment::StrWords;
-use crate::syntax::{Boundary, CharProfile, Delimiter, Profile, TrivialBoundary};
+use crate::syntax::boundary::Standard;
+use crate::syntax::{Boundary, CasedProfile, CharProfile, Delimiter, Profile};
 
 // =============================================================================
 // TYPES
@@ -25,29 +26,24 @@ pub(super) struct Canonical<'a, const UPPER: bool> {
 
 // -----------------------------------------------------------------------------
 impl<'a, const UPPER: bool> Canonical<'a, UPPER> {
-    fn format<B: Boundary, D: Delimiter, P: CharProfile, T: TrivialBoundary>(
+    fn format<B: Boundary, D: Delimiter, P: CharProfile>(
         &self,
         f: &mut core::fmt::Formatter<'_>,
     ) -> core::fmt::Result {
         let writer = Writer::<UPPER>::new(f);
-        writer.write_canonical::<T, P>(
+        writer.write_canonical::<Standard, P>(
             &mut StrWords::<B, D, P::Segmentation>::new(self.ident),
             self.default_delim,
         )
     }
-    pub(crate) fn new<I: Identifier + ?Sized, T: TrivialBoundary>(
-        ident: &'a str,
+    pub(crate) fn new<B: Boundary, D: Delimiter, P: CasedProfile>(
+        ident: &'a Ident<B, D, P>,
         default_delim: char,
     ) -> Self {
         Self {
             default_delim,
-            format: Self::format::<
-                I::Boundary,
-                I::Delimiter,
-                <I::Profile as Profile>::CharProfile,
-                T,
-            >,
-            ident,
+            format: Self::format::<B, D, <P as Profile>::CharProfile>,
+            ident: ident.as_str(),
         }
     }
 }

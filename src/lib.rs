@@ -27,6 +27,8 @@ extern crate alloc as std_alloc;
 mod alloc;
 mod core;
 mod macros;
+#[cfg(feature = "proc-macro")]
+mod proc_macro;
 
 // -----------------------------------------------------------------------------
 pub mod presets;
@@ -75,3 +77,5 @@ pub const UNICODE_VERSION: (u32, u32, u32) = syntax::generated::UNICODE_VERSION;
 #[cfg(feature = "alloc")]
 pub use alloc::*;
 pub use core::*;
+#[cfg(feature = "proc-macro")]
+pub use proc_macro::*;

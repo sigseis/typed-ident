@@ -3,10 +3,10 @@
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-use crate::Identifier;
+use crate::Ident;
 use crate::fmt::delimited::Writer;
 use crate::fragment::StrSegments;
-use crate::syntax::{Boundary, CharProfile, Delimiter, Profile};
+use crate::syntax::{Boundary, CasedProfile, CharProfile, Delimiter, Profile};
 
 // =============================================================================
 // TYPES
@@ -35,11 +35,14 @@ impl<'a, const UPPER: bool> Decorated<'a, UPPER> {
             self.default_delim,
         )
     }
-    pub(crate) fn new<I: Identifier + ?Sized>(ident: &'a str, default_delim: char) -> Self {
+    pub(crate) fn new<B: Boundary, D: Delimiter, P: CasedProfile>(
+        ident: &'a Ident<B, D, P>,
+        default_delim: char,
+    ) -> Self {
         Self {
             default_delim,
-            format: Self::format::<I::Boundary, I::Delimiter, <I::Profile as Profile>::CharProfile>,
-            ident,
+            format: Self::format::<B, D, <P as Profile>::CharProfile>,
+            ident: ident.as_str(),
         }
     }
 }

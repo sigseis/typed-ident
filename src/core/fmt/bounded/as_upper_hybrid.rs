@@ -3,10 +3,10 @@
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-use crate::AsTypedIdent;
+use crate::Ident;
 use crate::fmt::bounded::{Canonical, Decorated, Delimited};
-use crate::syntax::boundary::Standard;
 use crate::syntax::delimiter::{AsciiFlatLine, Delimiter};
+use crate::syntax::{Boundary, CasedProfile};
 
 // =============================================================================
 // TYPEDEFS
@@ -314,18 +314,15 @@ pub trait AsUpperHybrid {
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-impl<I: AsTypedIdent + ?Sized> AsUpperHybrid for I {
+impl<B: Boundary, D: Delimiter, P: CasedProfile> AsUpperHybrid for Ident<B, D, P> {
     #[inline]
     fn as_upper_hybrid(&self, default_delim: AsciiFlatLine) -> UpperHybrid<'_> {
-        UpperHybrid(Canonical::new::<I, Standard>(
-            self.as_typed_ident().as_str(),
-            default_delim.as_char(),
-        ))
+        UpperHybrid(Canonical::new(self, default_delim.as_char()))
     }
     #[inline]
     fn as_upper_hybrid_decorated(&self, default_delim: AsciiFlatLine) -> UpperHybridDecorated<'_> {
-        UpperHybridDecorated(Decorated::new::<I, Standard>(
-            self.as_typed_ident().as_str(),
+        UpperHybridDecorated(Decorated::new(
+            self,
             default_delim.as_char(),
             Some(match default_delim {
                 AsciiFlatLine::LowLine => '-',
@@ -335,8 +332,8 @@ impl<I: AsTypedIdent + ?Sized> AsUpperHybrid for I {
     }
     #[inline]
     fn as_upper_hybrid_delimited(&self, default_delim: AsciiFlatLine) -> UpperHybridDelimited<'_> {
-        UpperHybridDelimited(Delimited::new::<I, Standard>(
-            self.as_typed_ident().as_str(),
+        UpperHybridDelimited(Delimited::new(
+            self,
             default_delim.as_char(),
             Some(match default_delim {
                 AsciiFlatLine::LowLine => '-',

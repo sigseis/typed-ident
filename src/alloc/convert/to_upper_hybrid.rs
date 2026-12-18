@@ -5,9 +5,9 @@
 // -----------------------------------------------------------------------------
 use crate::fmt::AsUpperHybrid;
 use crate::intermediate::FromIntermediate;
-use crate::syntax::Profile;
 use crate::syntax::delimiter::AsciiFlatLine;
-use crate::{Error, Identifier, ToTypedIdent};
+use crate::syntax::{Boundary, CasedProfile, Delimiter, Profile};
+use crate::{Error, Ident, Identifier};
 use core::fmt::Write;
 use std_alloc::string::String;
 
@@ -121,7 +121,7 @@ pub trait ToUpperHybrid: Identifier {
     #[must_use = "format conversion returns a newly-allocated result, the original identifier is unmodified"]
     fn to_upper_hybrid<T>(&self, default_delim: AsciiFlatLine) -> Result<T, Error>
     where
-        T: FromIntermediate<UpperHybridIdent<Self::Profile>>;
+        T: FromIntermediate<Self, UpperHybridIdent<Self::Profile>>;
 
     /// Returns a string of the provided input converted to upper hybrid
     /// decorated form.
@@ -181,7 +181,7 @@ pub trait ToUpperHybrid: Identifier {
     #[must_use = "format conversion returns a newly-allocated result, the original identifier is unmodified"]
     fn to_upper_hybrid_decorated<T>(&self, default_delim: AsciiFlatLine) -> Result<T, Error>
     where
-        T: FromIntermediate<UpperHybridIdent<Self::Profile>>;
+        T: FromIntermediate<Self, UpperHybridIdent<Self::Profile>>;
 
     /// Returns a string of the provided input converted to upper hybrid
     /// delimited form.
@@ -241,7 +241,7 @@ pub trait ToUpperHybrid: Identifier {
     #[must_use = "format conversion returns a newly-allocated result, the original identifier is unmodified"]
     fn to_upper_hybrid_delimited<T>(&self, default_delim: AsciiFlatLine) -> Result<T, Error>
     where
-        T: FromIntermediate<UpperHybridIdent<Self::Profile>>;
+        T: FromIntermediate<Self, UpperHybridIdent<Self::Profile>>;
 }
 
 // =============================================================================
@@ -249,38 +249,35 @@ pub trait ToUpperHybrid: Identifier {
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-impl<I: ToTypedIdent + ?Sized> ToUpperHybrid for I {
+impl<B: Boundary, D: Delimiter, P: CasedProfile> ToUpperHybrid for Ident<B, D, P> {
     #[inline]
     fn to_upper_hybrid<T>(&self, default_delim: AsciiFlatLine) -> Result<T, Error>
     where
-        T: FromIntermediate<UpperHybridIdent<Self::Profile>>,
+        T: FromIntermediate<Self, UpperHybridIdent<Self::Profile>>,
     {
-        let ident = self.to_typed_ident();
-        let mut string = String::with_capacity(ident.len());
-        write!(string, "{}", ident.as_upper_hybrid(default_delim))
+        let mut string = String::with_capacity(self.len());
+        write!(string, "{}", self.as_upper_hybrid(default_delim))
             .expect("failed to format an identifier into a string");
-        T::from_intermediate(string)
+        T::from_intermediate(self, string)
     }
     #[inline]
     fn to_upper_hybrid_decorated<T>(&self, default_delim: AsciiFlatLine) -> Result<T, Error>
     where
-        T: FromIntermediate<UpperHybridIdent<Self::Profile>>,
+        T: FromIntermediate<Self, UpperHybridIdent<Self::Profile>>,
     {
-        let ident = self.to_typed_ident();
-        let mut string = String::with_capacity(ident.len());
-        write!(string, "{}", ident.as_upper_hybrid_decorated(default_delim))
+        let mut string = String::with_capacity(self.len());
+        write!(string, "{}", self.as_upper_hybrid_decorated(default_delim))
             .expect("failed to format an identifier into a string");
-        T::from_intermediate(string)
+        T::from_intermediate(self, string)
     }
     #[inline]
     fn to_upper_hybrid_delimited<T>(&self, default_delim: AsciiFlatLine) -> Result<T, Error>
     where
-        T: FromIntermediate<UpperHybridIdent<Self::Profile>>,
+        T: FromIntermediate<Self, UpperHybridIdent<Self::Profile>>,
     {
-        let ident = self.to_typed_ident();
-        let mut string = String::with_capacity(ident.len());
-        write!(string, "{}", ident.as_upper_hybrid_delimited(default_delim))
+        let mut string = String::with_capacity(self.len());
+        write!(string, "{}", self.as_upper_hybrid_delimited(default_delim))
             .expect("failed to format an identifier into a string");
-        T::from_intermediate(string)
+        T::from_intermediate(self, string)
     }
 }
