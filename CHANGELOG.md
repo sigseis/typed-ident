@@ -22,6 +22,7 @@ release during this time, including patch releases.
 - Removed the `AsTypedIdent` trait (no longer needed).
 - Removed some functions from the `ToProcIdent` trait (no longer needed).
 - Remove the `AsciiPunctuation` delimiter (no preset uses it).
+- Remove the `first_segment` and `last_segment` functions on `Ident`.
 
 ## [0.0.5] - 2026-12-17
 

@@ -13,7 +13,7 @@ mod tests;
 
 // -----------------------------------------------------------------------------
 use crate::syntax::{Boundary, CasedProfile, Delimiter, UnitDelimiter};
-use crate::{Chunk, Error, Fragment, Identifier, Segment};
+use crate::{Chunk, Error, Fragment, Identifier};
 
 // =============================================================================
 // TYPES
@@ -136,32 +136,6 @@ impl<'a, B: 'a, D: UnitDelimiter + 'a, P: 'a> Ident<B, D, P> {
 
 // -----------------------------------------------------------------------------
 impl<B: Boundary, D: Delimiter, P: CasedProfile> Ident<B, D, P> {
-    /// Returns the first segment of an identifier.
-    ///
-    /// Since an identifier is always non-empty, there's always at least one
-    /// available segment. This function will simply return the first segment.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// # use typed_ident::presets::unicode::upper_camel::*;
-    /// let ident = UpperCamelIdent::new("UpperCamelIdent")?;
-    /// assert_eq!(
-    ///     ident.first_segment(),
-    ///     UpperCamelSegment::Chunk(UpperCamelChunk::new("Upper")?),
-    /// );
-    /// # Ok::<(), typed_ident::Error>(())
-    /// ```
-    #[must_use]
-    #[inline]
-    pub fn first_segment(&self) -> Segment<D, &Chunk<B, D, P>> {
-        // An ident is always non-empty, so there must be at least one segment.
-        // We could `unwrap_unchecked` here, but this is not a hot path, and it
-        // is probably better to catch if someone constructed this invalidly
-        // using unsafe instead of saving a few cycles in a cold path.
-        self.segments().next().unwrap()
-    }
-
     /// Converts a fragment to an identifier.
     ///
     /// An identifier is made of a fragment, this function converts between the
@@ -194,32 +168,6 @@ impl<B: Boundary, D: Delimiter, P: CasedProfile> Ident<B, D, P> {
     pub fn from_fragment(fragment: &Fragment<B, D, P>) -> Result<&Self, Error> {
         P::is_ident_fragment::<D>(fragment.as_str())?;
         Ok(Self::new_unchecked(fragment.as_str()))
-    }
-
-    /// Returns the last segment of an identifier.
-    ///
-    /// Since an identifier is always non-empty, there's always at least one
-    /// available segment. This function will simply return the last segment.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// # use typed_ident::presets::unicode::upper_camel::*;
-    /// let ident = UpperCamelIdent::new("UpperCamelIdent")?;
-    /// assert_eq!(
-    ///     ident.last_segment(),
-    ///     UpperCamelSegment::Chunk(UpperCamelChunk::new("Ident")?),
-    /// );
-    /// # Ok::<(), typed_ident::Error>(())
-    /// ```
-    #[must_use]
-    #[inline]
-    pub fn last_segment(&self) -> Segment<D, &Chunk<B, D, P>> {
-        // An ident is always non-empty, so there must be at least one segment.
-        // We could `unwrap_unchecked` here, but this is not a hot path, and it
-        // is probably better to catch if someone constructed this invalidly
-        // using unsafe instead of saving a few cycles in a cold path.
-        self.segments().next_back().unwrap()
     }
 
     /// Converts a string slice to an identifier.
