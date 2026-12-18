@@ -21,6 +21,7 @@ release during this time, including patch releases.
 - Changed `ToTypedIdent` trait to be specific to proc-macro idents (it now returns a `Spanned<Ident>`).
 - Removed the `AsTypedIdent` trait (no longer needed).
 - Removed some functions from the `ToProcIdent` trait (no longer needed).
+- Remove the `AsciiPunctuation` delimiter (no preset uses it).
 
 ## [0.0.5] - 2026-12-17
 

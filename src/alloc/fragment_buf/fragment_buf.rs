@@ -80,11 +80,11 @@ use std_alloc::string::String;
 /// // An ASCII fragment using the uppercase ASCII profile.
 /// type CustomFragmentBuf = FragmentBuf<
 ///     boundary::Standard,
-///     delimiter::AsciiPunctuation,
+///     delimiter::LowLine,
 ///     profile::Upper<profile::Ascii>,
 /// >;
 ///
-/// let ident = CustomFragmentBuf::from_str("UPPER#@IDENT")?;
+/// let ident = CustomFragmentBuf::from_str("UPPER_IDENT")?;
 /// # Ok::<(), typed_ident::Error>(())
 /// ```
 ///

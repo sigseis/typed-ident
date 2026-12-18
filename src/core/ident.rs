@@ -55,11 +55,11 @@ use crate::{Chunk, Error, Fragment, Identifier, Segment};
 /// // Any ASCII punctuation is permitted as delimiters.
 /// type CustomIdent = Ident<
 ///     boundary::Standard,
-///     delimiter::AsciiPunctuation,
+///     delimiter::LowLine,
 ///     profile::Upper<profile::Ascii>,
 /// >;
 ///
-/// let ident = CustomIdent::new("UPPER#@IDENT")?;
+/// let ident = CustomIdent::new("UPPER_IDENT")?;
 /// # Ok::<(), typed_ident::Error>(())
 /// ```
 ///
