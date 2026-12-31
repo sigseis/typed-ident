@@ -3,7 +3,7 @@
     <a href="https://crates.io/crates/typed-ident"><img src="https://img.shields.io/crates/d/typed-ident.svg" alt="Downloads"></a>
     <a href="https://github.com/sigseis/typed-ident/blob/main/CHANGELOG.md"><img src="https://img.shields.io/badge/changelog-view-blue" alt="Changelog"></a>
     <a href="https://docs.rs/typed-ident"><img src="https://docs.rs/typed-ident/badge.svg" alt="docs.rs"></a>
-    <a href="https://deps.rs/crate/typed-ident/latest"><img src="https://deps.rs/crate/typed-ident/status.svg" alt="deps.rs"></a>
+    <a href="https://deps.rs/crate/typed-ident/latest"><img src="https://deps.rs/crate/typed-ident/latest/status.svg" alt="deps.rs"></a>
 </div>
 
 # typed-ident
