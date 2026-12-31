@@ -11,12 +11,10 @@ It's expected that you run this from the repo root. In order to do this you need
 To update to the latest Unicode version, run:
 
 ```shell
-cargo install ucd-generate
-cargo run --manifest-path=generator/Cargo.toml update-tables
-cargo run --manifest-path=generator/Cargo.toml generate
+just update-unicode
 ```
 
-## Updating the Unicode Version
+## Manually Updating the Unicode Version
 
 In order to update the version of Unicode targeted by this library, you need to have `ucd-generate` installed. You can install it via:
 

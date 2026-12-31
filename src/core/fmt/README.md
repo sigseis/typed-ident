@@ -23,13 +23,13 @@ The **Explicit-delimited identifiers** (`kebab` and `snake`), the algorithm is p
 
 The **Implicit-delimited identifiers** (`camel` and `hybrid`), things are a little more complicated.
 
-During the conversion process, we keep track of the last-inserted character's case, and we will do a boundary case check to see if the current and next character forms a boundary. If it does - we accept that as satisfactory, and push the character. If it *does not* - then we need to introduce a delimiter to keep the chunks separated.
+During the conversion process, we keep track of the last-inserted character's case, and we will do a boundary case check to see if the current and next character forms a boundary. If it does - we accept that as satisfactory, and push the character. If it _does not_ - then we need to introduce a delimiter to keep the chunks separated.
 
-The goal of any formatting operation is *not to merge chunks*.
+The goal of any formatting operation is _not to merge chunks_.
 
 ## What Happens to the Delimiters?
 
-Unlike a traditional case conversion library, this library *knows* it's dealing with identifiers.
+Unlike a traditional case conversion library, this library _knows_ it's dealing with identifiers.
 
 Delimiters sometimes are used as a part of identifiers to pass along some implicit information. For example, `_ident` in Rust is an identifier that is not used. The leading `_` isn't required, but we add it to suggest this implicit fact that it is unused.
 
@@ -38,7 +38,7 @@ We informally call such non-essential delimiters "decorative".
 There's four kinds of formats you can apply over your formatting operations:
 
 | **Form**      | **Leading/Trailing Delimiters**       | **Other Delimiters**                                                             |
-|---------------|---------------------------------------|----------------------------------------------------------------------------------|
+| ------------- | ------------------------------------- | -------------------------------------------------------------------------------- |
 | **Canonical** | Removed unless necessary for validity | Removed unless necessary to separate chunks                                      |
 | **Decorated** | Retained                              | Retained if >1 delimiters, otherwise removed if not necessary to separate chunks |
 | **Delimited** | Retained                              | Retained                                                                         |
@@ -69,7 +69,7 @@ assert_eq!(
 # Ok::<(), typed_ident::Error>(())
 ```
 
-*NOTE: `kebab` and `snake` don't have a "delimited" format, because by-definition they already require a delimiter. So `Decorated` includes this case within its definition. Delimited format only makes sense on formats that don't require delimiters (camel-ident and hybrid-ident).*
+_NOTE: `kebab` and `snake` don't have a "delimited" format, because by-definition they already require a delimiter. So `Decorated` includes this case within its definition. Delimited format only makes sense on formats that don't require delimiters (camel-ident and hybrid-ident)._
 
 ## Edge-Case: Multiple Uppercase Expansion
 
@@ -101,13 +101,13 @@ assert_eq!(
 # Ok::<(), typed_ident::Error>(())
 ```
 
-## Edge-Case: Σ *always* Maps to σ for Lowercase
+## Edge-Case: Σ _always_ Maps to σ for Lowercase
 
 The justification for this is that we don't actually respect locale anywhere else in the crate, so making an exception here feels odd.
 
-The only other kind-of locale thing we do is handle greek/non-greek titlecase for determining casing. However, this has nothing to do with the locale. more to do with the fact that those characters are *digraphs*, which are pairs of letters. The non-greek titlecase characters are a combination of an uppercase and a lowercase.
+The only other kind-of locale thing we do is handle greek/non-greek titlecase for determining casing. However, this has nothing to do with the locale. more to do with the fact that those characters are _digraphs_, which are pairs of letters. The non-greek titlecase characters are a combination of an uppercase and a lowercase.
 
-So, TL;DR, as far as formatting is concerned, `Σ` maps to `σ` *always*.
+So, TL;DR, as far as formatting is concerned, `Σ` maps to `σ` _always_.
 
 ```rust
 # use typed_ident::fmt::*;

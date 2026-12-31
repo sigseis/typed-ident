@@ -19,9 +19,9 @@ For most use-cases, you will not need to implement your own boundary definition.
 The [`Options`] trait defines the following configurations (based on [Unicode Technical Standard #55](https://www.unicode.org/reports/tr55/#Identifier-Chunks)):
 
 - `CAMEL`: Break based on camel-casing rules
-  - *An identifier word boundary exists after a lowercase or non-Greek titlecase letter followed by an uppercase or titlecase letter*
+  - _An identifier word boundary exists after a lowercase or non-Greek titlecase letter followed by an uppercase or titlecase letter_
 - `HAT`: Break based on hat rules ([Unicode Technical Standard #55](https://www.unicode.org/reports/tr55/#Identifier-Chunks))
-  - *An identifier word boundary exists before an uppercase or titlecase letter followed by a lowercase letter, or before a non-Greek titlecase letter*
+  - _An identifier word boundary exists before an uppercase or titlecase letter followed by a lowercase letter, or before a non-Greek titlecase letter_
 - `DIGIT_TO_LOWER`: Break if we go from an ASCII digit to a lowercase letter.
 - `DIGIT_TO_UPPER`: Break if we go from an ASCII digit to an uppercase or titlecase letter.
 - `LOWER_TO_DIGIT`: Break if we go from a lowercase or non-greek titlecase letter to an ASCII digit.

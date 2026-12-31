@@ -97,6 +97,7 @@ assert_eq!(custom_ident, "my_custom_ident");
 let custom_ident = custom_ident.into_boxed_ident()?;
 # Ok::<(), typed_ident::Error>(())
 ```
+
 </details>
 
 <details>
@@ -212,6 +213,7 @@ let deserialized = serde_json::from_str(&serialized)?;
 assert_eq!(example, deserialized);
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
+
 </details>
 
 <details>
@@ -242,17 +244,18 @@ println!(
     typed_ident::str::fmt::as_upper_kebab("__3WordIdent__"),
 );
 ```
+
 </details>
 
 ## Features
 
 | **Name**     | **Description**                                                   |
-|--------------|-------------------------------------------------------------------|
+| ------------ | ----------------------------------------------------------------- |
 | `alloc`      | Allows you to allocate, own, modify, and build identifiers.       |
 | `proc-macro` | Allows you to easily interop with `proc_macro2` identifiers.      |
 | `quote`      | Allows `typed-ident` identifiers to be quoted.                    |
 | `serde`      | Allows any type from `typed-ident` to be serialized/deserialized. |
-| `unicode`    | Allows access to unicode identifiers. *(enabled by default)*      |
+| `unicode`    | Allows access to unicode identifiers. _(enabled by default)_      |
 
 ## When to Use
 
@@ -283,7 +286,7 @@ For ordinary string conversion, use a general-purpose crate such as [`convert_ca
 The presets are type aliases to more complex generic types provided by this crate.
 
 | **Type**        | **Brief Description**                                                            |
-|-----------------|----------------------------------------------------------------------------------|
+| --------------- | -------------------------------------------------------------------------------- |
 | [`Ident`]       | An immutable, syntax-validated UTF-8 string slice representing an identifier.    |
 | [`Fragment`]    | An immutable slice of an identifier, which itself may not be an identifier.      |
 | [`FragmentBuf`] | A mutable, owned buffer for constructing or modifying fragments and identifiers. |
@@ -350,7 +353,7 @@ See the [`boundary`] module documentation for information on configuring the pro
 
 ## Delimiter Types
 
-**Delimiters are special characters that *force* word separation.**
+**Delimiters are special characters that _force_ word separation.**
 
 You don't always need to be aware of these types, just know that they are ways to configure identifiers to say what a valid syntax may be. For most presets, the types [`LowLine`] (`_`) and [`HyphenMinus`] (`-`) are used.
 
@@ -382,19 +385,19 @@ See the [`profile`] module documentation for other provided case profiles, or ho
 
 ## Normalization
 
-This crate *does not* provide utilities for [Unicode normalization](https://www.unicode.org/faq/normalization.html).
+This crate _does not_ provide utilities for [Unicode normalization](https://www.unicode.org/faq/normalization.html).
 
 Normalization is optional, but it can be useful to normalize text before processing them as identifiers, especially if the input is from some text that you or the rust compiler has no control over (like user provided text from a command-line tool, for instance).
 
 A brief explanation of the different forms is provided for those who are unfamiliar with it.
 
-**NFC Normalized** *(for storage and general use)*
+**NFC Normalized** _(for storage and general use)_
 
-NFC composes canonically equivalent sequences into a standard canonical form. It is commonly useful for storing and comparing text when canonical equivalence should be treated as equality. It *does not* resolve case differences, compatibility equivalences, or visually confusable characters.
+NFC composes canonically equivalent sequences into a standard canonical form. It is commonly useful for storing and comparing text when canonical equivalence should be treated as equality. It _does not_ resolve case differences, compatibility equivalences, or visually confusable characters.
 
 For example, NFC would map `CaféPatron` to `CaféPatron` - these appear identical, but are different on a binary level (and thus would not satisfy an equality check).
 
-**NFKC Normalized** *(for compatibility normalization)*
+**NFKC Normalized** _(for compatibility normalization)_
 
 NFKC converts text to a canonical form while also removing compatibility distinctions. Because this can discard distinctions that may matter, it should be used only when compatibility equivalence is desired. For caseless, compatibility-insensitive matching, use Unicode’s `NFKC_Casefold` operation, preferably through a library API that implements it directly.
 

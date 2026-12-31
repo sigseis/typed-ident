@@ -44,7 +44,7 @@ rustup +nightly component add miri
 Then, you can run this script (this may take some time):
 
 ```shell
-./scripts/test.sh
+just test
 ```
 
 If you have made a foundational change, you might want to run A/B comparisons with the [benchmark tests](./benches/README.md).
@@ -53,9 +53,9 @@ If you have made a foundational change, you might want to run A/B comparisons wi
 
 We like to use [`tarpaulin`](https://github.com/xd009642/tarpaulin) for code coverage.
 
-You should *NOT* code coverage the benchmarks - those are for testing the efficiency and comparing with other implementations or baselines. But you *SHOULD* code coverage all of the other tests (doc, integration, and unit). In order to do that, you *have* to run with `--all-features` enabled.
+You should _NOT_ code coverage the benchmarks - those are for testing the efficiency and comparing with other implementations or baselines. But you _SHOULD_ code coverage all of the other tests (doc, integration, and unit). In order to do that, you _have_ to run with `--all-features` enabled.
 
-*(Note: You should set the `--output-dir` so that it goes into an ignored directory.)*
+_(Note: You should set the `--output-dir` so that it goes into an ignored directory.)_
 
 You can install tarpaulin via:
 
@@ -66,7 +66,11 @@ cargo install tarpaulin
 Then you can run the coverage testing via:
 
 ```shell
-./scripts/coverage.sh
+cargo tarpaulin \
+  --all-features --doc --tests \
+  --out html \
+  --output-dir target \
+  --include-files 'typed-ident/src/*'
 ```
 
 After running your tests, you can find the HTML output at `${TARGET}/tarpaulin-report.html`.
@@ -76,11 +80,11 @@ After running your tests, you can find the HTML output at `${TARGET}/tarpaulin-r
 Releases can be published by using the following script:
 
 ```shell
-./scripts/release.sh --dry-run
+just release --dry-run
 ```
 
 Fix any issues that have arisen, then...
 
 ```shell
-./scripts/release.sh
+just release
 ```
