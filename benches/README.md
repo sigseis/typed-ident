@@ -10,7 +10,7 @@ You should try to identify the subset of benchmarks that are important for you t
 
 The format for the benchmark groups are very structured so that you can filter them on the command-line.
 
-After you identify what you want to run, present it as a regex to criterion. You *have* to run with `--all-features` enabled, we do not support running only a subset based on feature selection currently.
+After you identify what you want to run, present it as a regex to criterion. You _have_ to run with `--all-features` enabled, we do not support running only a subset based on feature selection currently.
 
 ```bash
 cargo bench --all-features 'REGEX'

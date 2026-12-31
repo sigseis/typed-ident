@@ -3,6 +3,7 @@
     <a href="https://crates.io/crates/typed-ident"><img src="https://img.shields.io/crates/d/typed-ident.svg" alt="Downloads"></a>
     <a href="https://github.com/sigseis/typed-ident/blob/main/CHANGELOG.md"><img src="https://img.shields.io/badge/changelog-view-blue" alt="Changelog"></a>
     <a href="https://docs.rs/typed-ident"><img src="https://docs.rs/typed-ident/badge.svg" alt="docs.rs"></a>
+    <a href="https://deps.rs/crate/typed-ident/latest"><img src="https://deps.rs/crate/typed-ident/status.svg" alt="deps.rs"></a>
 </div>
 
 # typed-ident
@@ -100,6 +101,7 @@ assert_eq!(custom_ident, "my_custom_ident");
 // (Checking if the final fragment can be an identifier.)
 let custom_ident = custom_ident.into_boxed_ident()?;
 ```
+
 </details>
 
 <details>
@@ -208,6 +210,7 @@ assert_eq!(serialized, r#"{"ident":"field_name","ty":"TypeName"}"#);
 let deserialized = serde_json::from_str(&serialized)?;
 assert_eq!(example, deserialized);
 ```
+
 </details>
 
 <details>
@@ -238,17 +241,18 @@ println!(
     typed_ident::str::fmt::as_upper_kebab("__3WordIdent__"),
 );
 ```
+
 </details>
 
 ## Features
 
 | **Name**     | **Description**                                                   |
-|--------------|-------------------------------------------------------------------|
+| ------------ | ----------------------------------------------------------------- |
 | `alloc`      | Allows you to allocate, own, modify, and build identifiers.       |
 | `proc-macro` | Allows you to easily interop with `proc_macro2` identifiers.      |
 | `quote`      | Allows `typed-ident` identifiers to be quoted.                    |
 | `serde`      | Allows any type from `typed-ident` to be serialized/deserialized. |
-| `unicode`    | Allows access to unicode identifiers. *(enabled by default)*      |
+| `unicode`    | Allows access to unicode identifiers. _(enabled by default)_      |
 
 ## When to Use
 
@@ -274,4 +278,4 @@ For ordinary string conversion, use a general-purpose crate such as [`convert_ca
 
 ## License
 
-Licensed under either the [Apache License, Version 2.0](https://github.com/sigseis/typed-ident/blob/main/LICENSE-APACHE) or [MIT license](https://github.com/sigseis/typed-ident/blob/main/LICENSE-MIT), at your option.
+Licensed under either the **Apache License, Version 2.0** or **MIT license**, at your option.

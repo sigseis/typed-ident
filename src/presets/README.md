@@ -3,11 +3,11 @@
 There are four predefined identifier formats, each available with different case restrictions.
 
 | **Mixed**       | **Cased**            | **Lower** or **Upper**                      |
-|-----------------|----------------------|---------------------------------------------|
-| [`CamelIdent`]  | [`CasedCamelIdent`]  | [`LowerCamelIdent`]  / [`UpperCamelIdent`]  |
+| --------------- | -------------------- | ------------------------------------------- |
+| [`CamelIdent`]  | [`CasedCamelIdent`]  | [`LowerCamelIdent`] / [`UpperCamelIdent`]   |
 | [`HybridIdent`] | [`CasedHybridIdent`] | [`LowerHybridIdent`] / [`UpperHybridIdent`] |
-| [`KebabIdent`]  | [`CasedKebabIdent`]  | [`LowerKebabIdent`]  / [`UpperKebabIdent`]  |
-| [`SnakeIdent`]  | [`CasedSnakeIdent`]  | [`LowerSnakeIdent`]  / [`UpperSnakeIdent`]  |
+| [`KebabIdent`]  | [`CasedKebabIdent`]  | [`LowerKebabIdent`] / [`UpperKebabIdent`]   |
+| [`SnakeIdent`]  | [`CasedSnakeIdent`]  | [`LowerSnakeIdent`] / [`UpperSnakeIdent`]   |
 
 ## Selecting a Preset
 
@@ -16,7 +16,7 @@ To break down the selection process, you can first start by considering the gene
 **Start by selecting one of...**
 
 | **Format**      | **Delimiters used...** | **Prefers word separation by...** | **Case restrictions apply to...** |
-|-----------------|------------------------|-----------------------------------|-----------------------------------|
+| --------------- | ---------------------- | --------------------------------- | --------------------------------- |
 | [`CamelIdent`]  | Low Line (`_`)         | ...alternating casing             | ...only chunk start characters    |
 | [`HybridIdent`] | Flat Line (`_` / `-`)  | ...alternating casing             | ...only chunk start characters    |
 | [`KebabIdent`]  | Hyphen-Minus (`-`)     | ...explicitly using delimiters    | ...all characters                 |
@@ -28,8 +28,8 @@ To break down the selection process, you can first start by considering the gene
 **Then, select a case profile based on the case restrictions you want...**
 
 | **Casing**           | **Case Restrictions**                 |
-|----------------------|---------------------------------------|
-| Mixed *(Unprefixed)* | No specific case restrictions.        |
+| -------------------- | ------------------------------------- |
+| Mixed _(Unprefixed)_ | No specific case restrictions.        |
 | Cased                | Either lower or upper, but not mixed. |
 | Lower                | Must be lowercase or uncased.         |
 | Upper                | Must be uppercase or uncased.         |

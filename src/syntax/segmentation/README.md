@@ -11,9 +11,9 @@ This module defines two segmentation strategies:
 
 Technically you could use either regardless of the profile, but it just changes how boundary segmentation works.
 
-For instance, using [`Char`] on the [`Unicode`] profile would still *work*, it just may fail to identify certain chunk boundaries, because the fact that we process everything on individual character code points would lead to slightly different boundaries being identified (mainly by *removing* boundaries).
+For instance, using [`Char`] on the [`Unicode`] profile would still _work_, it just may fail to identify certain chunk boundaries, because the fact that we process everything on individual character code points would lead to slightly different boundaries being identified (mainly by _removing_ boundaries).
 
-If you care really badly about efficiency, *and* you don't mind losing some of these boundaries, then you can use [`Char`], just be aware of what that means.
+If you care really badly about efficiency, _and_ you don't mind losing some of these boundaries, then you can use [`Char`], just be aware of what that means.
 
 **I do not recommend this!**
 

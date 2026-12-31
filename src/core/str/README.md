@@ -23,7 +23,7 @@ Strings in this module act as-if they are an [`Ident`] with the following config
 [`Standard`]: crate::syntax::boundary::Standard
 [`Unicode`]: crate::syntax::profile::Unicode
 
-The difference between these functions and their `Ident` counterparts is just that the format is not *actually* validated. As such, invalid characters can be passed through these functions.
+The difference between these functions and their `Ident` counterparts is just that the format is not _actually_ validated. As such, invalid characters can be passed through these functions.
 
 # What About Out-of-Profile Characters (Like Whitespace)?
 
@@ -39,7 +39,7 @@ assert_eq!(typed_ident::str::trim_leading_decorative_delims("__ __"), "_ __");
 assert_eq!(typed_ident::str::trim_trailing_decorative_delims("__ __"), "__ ");
 ```
 
-Functions that iterate over segments of an identifier, will treat invalid characters as-though they were valid. But, regardless of the function, it will *always* introduce a boundary split point on a transition to/from invalid characters.
+Functions that iterate over segments of an identifier, will treat invalid characters as-though they were valid. But, regardless of the function, it will _always_ introduce a boundary split point on a transition to/from invalid characters.
 
 ```rust
 # use typed_ident::Segment;

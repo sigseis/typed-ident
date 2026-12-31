@@ -38,7 +38,6 @@ If you are binding to a typed identifier, then the type in question needs to be 
 - `CasedHybridIdent` (superset of `CasedKebabIdent`)
 - `HybridIdent` (superset of `KebabIdent`)
 
-
 ```rust
 # use typed_ident::convert::*;
 # use typed_ident::presets::unicode::*;
@@ -73,9 +72,9 @@ let _converted: Box<SnakeIdent> = ident.to_lower_kebab()?;
 
 Some cased Unicode characters don't have alternate case mappings.
 
-This could be either because the letter has no alternate-cased letter, *or* because the code point is more of a symbol than a letter so case mapping should not alter it.
+This could be either because the letter has no alternate-cased letter, _or_ because the code point is more of a symbol than a letter so case mapping should not alter it.
 
-This means you *could* have a situation where conversion fails if you are too strict on the target type.
+This means you _could_ have a situation where conversion fails if you are too strict on the target type.
 
 ```rust
 # use typed_ident::convert::*;
